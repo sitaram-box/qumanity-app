@@ -29,6 +29,7 @@ import { rememberedId, rememberedPublicId } from "@/lib/remembered";
 import { useApp } from "@/state/app";
 import { birthTimeFields, from24h, religionFields, religionLabel } from "@/components/registration.logic";
 import { formatPublicId, parsePublicId, publicIdDigits } from "@/components/publicId.logic";
+import { stashWelcomeCode } from "@/lib/welcomeCode";
 import { colors, fonts, radius, space } from "@/theme";
 
 /** "21:05" → "9:05 PM", as it was entered. */
@@ -105,6 +106,15 @@ export default function Review() {
             }
           : {}),
       });
+      // Signing up for yourself goes straight in, where "Keep your key" shows the new Private ID
+      // and asks for its last 3 digits (as the website does). The ID is handed over in memory
+      // only. Without a token (an older website), the Private ID screen below is still shown.
+      if (!r.assisted && r.token) {
+        stashWelcomeCode(r.private_code);
+        await acceptToken(r.token);
+        resetDraft();
+        return;
+      }
       setResult(r);
     } catch (e) {
       setError((e as Error).message);

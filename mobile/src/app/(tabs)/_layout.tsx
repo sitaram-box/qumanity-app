@@ -4,6 +4,8 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, type ComponentProps } from 'react';
 import * as Q from '@/api/qumanity';
 import DashboardHeader from '@/components/DashboardHeader';
+import { nextOnboardingStep } from '@/components/onboarding.logic';
+import { hasWelcomeCode } from '@/lib/welcomeCode';
 import { useApp } from '@/state/app';
 import { colors, fonts, timelineColors } from '@/theme';
 
@@ -29,8 +31,10 @@ const TABS: { name: string; title: string; icon: Icon; color: string }[] = [
 ];
 
 export default function TabsLayout() {
-  // First sign-in: the app tour (skippable), then the one-time rating. The rating stays offered
-  // on each launch until the member answers it or says "No thanks".
+  // First sign-in: "Keep your key" while the website's welcome is pending (it comes back until the
+  // member confirms the last 3 digits of their Private ID), then the app tour (skippable), then the
+  // one-time rating. The rating stays offered on each launch until the member answers it or says
+  // "No thanks". Each step moves on to the next by itself (keep-key -> tour -> rate).
   // useRouter(), not the global `router`: Expo Router 58 binds the global one only after the root
   // has rendered (and unbinds it on remounts), so calling it from a child's mount-time effect
   // throws "The imperative router is unavailable before the first render has finished". The hook's
@@ -41,13 +45,16 @@ export default function TabsLayout() {
   useEffect(() => {
     if (checked.current) return;
     checked.current = true;
-    Q.onboarding().then(
-      (s) => {
-        if (!s.tour) router.push('/tour');
-        else if (!s.review_done) router.push('/rate');
-      },
-      () => undefined,
-    );
+    // Just registered on this phone: "Keep your key" opens even if the status can't be fetched,
+    // because the new Private ID is only held in memory until then.
+    const justRegistered = hasWelcomeCode();
+    const go = (s: Q.Onboarding | null) => {
+      const next = nextOnboardingStep(s, justRegistered);
+      if (next === 'welcome') router.push('/keep-key');
+      else if (next === 'tour') router.push('/tour');
+      else if (next === 'rate') router.push('/rate');
+    };
+    Q.onboarding().then(go, () => go(null));
   }, [router]);
 
   // 2026-11-08 (Phase 2): a Global Account's Present Location is outside the 10 Public Account

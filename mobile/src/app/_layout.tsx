@@ -97,6 +97,7 @@ function Navigator({ ready }: { ready: boolean }) {
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="keep-key" options={{ animation: 'fade' }} />
         <Stack.Screen name="tour" options={{ animation: 'fade' }} />
         <Stack.Screen name="rate" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="chat/[kind]/[id]" />
