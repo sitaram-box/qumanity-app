@@ -589,6 +589,7 @@ export type PersonalGroups = Record<GroupCategory, { owned: PersonalGroup[]; joi
 export interface AccountIdRow {
   id: number;
   account_id: string;
+  /** The old per-Account-ID search code. Never display it: the Public ID is `peopleMe().public_id`. */
   search_code: string;
   is_current: number;
   created_at: string;
@@ -602,7 +603,14 @@ export interface AccountIdRequest {
   decided_at: string | null;
 }
 export const peopleMe = () =>
-  api<{ search_code: string; account_history: AccountIdRow[]; account_requests?: AccountIdRequest[] }>('/api/people/me');
+  api<{
+    /** The member's one permanent 12-digit Public ID (users.public_id_12, on the Q-Card). */
+    public_id: string;
+    /** Website alias holding the same number as `public_id`, kept for older clients. Read `public_id`. */
+    search_code: string;
+    account_history: AccountIdRow[];
+    account_requests?: AccountIdRequest[];
+  }>('/api/people/me');
 
 // ---------- council / admin approvals ----------
 export interface AdminAccountRequest {

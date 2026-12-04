@@ -11,6 +11,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Q from '@/api/qumanity';
 import { ProfileCard } from '@/components/ProfileCard';
+import { parsePublicId } from '@/components/publicId.logic';
 import { Button, Chip, ErrorText, Label, Screen, TabHeading } from '@/components/ui';
 import { colors, fonts, radius, space, timelineColors, tint } from '@/theme';
 import { BUCKETS, countFor, groupsInBucket } from '@/lib/groupBuckets';
@@ -135,10 +136,12 @@ function FindPerson({ owned }: { owned: Q.PersonalGroup[] }) {
   const [status, setStatus] = useState<string>();
   const [error, setError] = useState<string>();
 
-  // Digits (spaces allowed) are a Public ID and need all 12; anything else is a name.
-  const isId = /^[\d\s]+$/.test(query.trim());
-  const term = isId ? query.replace(/\D/g, '') : query.trim();
-  const ready = isId ? term.length === 12 : term.length >= 2;
+  // Digits (spaces and dashes allowed) are a Public ID and need all 12, so a 9-digit Private ID is
+  // never sent; anything else is a name.
+  const isId = /^[\d\s-]+$/.test(query.trim());
+  const publicId = isId ? parsePublicId(query) : null;
+  const term = isId ? publicId ?? '' : query.trim();
+  const ready = isId ? publicId !== null : term.length >= 2;
 
   async function find() {
     if (!ready) return;
@@ -174,7 +177,7 @@ function FindPerson({ owned }: { owned: Q.PersonalGroup[] }) {
 
   return (
     <View style={styles.section}>
-      <Label>Find someone by name or 12-digit Public ID</Label>
+      <Label>Find someone by name or Public ID (on their Q-Card)</Label>
       <View style={styles.searchRow}>
         <TextInput
           value={query}
@@ -186,7 +189,7 @@ function FindPerson({ owned }: { owned: Q.PersonalGroup[] }) {
           placeholder="e.g. Rohit Mudgal or 7881 8304 1907"
           placeholderTextColor={colors.faint}
           style={styles.search}
-          accessibilityLabel="Name or 12-digit Public ID"
+          accessibilityLabel="Name or Public ID (on their Q-Card)"
         />
         <Button title="Find" variant="ghost" onPress={find} disabled={!ready} />
       </View>

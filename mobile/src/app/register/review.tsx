@@ -28,6 +28,7 @@ import {
 import { rememberedId, rememberedPublicId } from "@/lib/remembered";
 import { useApp } from "@/state/app";
 import { birthTimeFields, from24h, religionFields, religionLabel } from "@/components/registration.logic";
+import { formatPublicId, parsePublicId, publicIdDigits } from "@/components/publicId.logic";
 import { colors, fonts, radius, space } from "@/theme";
 
 /** "21:05" → "9:05 PM", as it was entered. */
@@ -74,7 +75,7 @@ export default function Review() {
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const referredDigits = draft.referredBy.replace(/\D/g, "");
+  const referredDigits = publicIdDigits(draft.referredBy);
 
   async function create() {
     setBusy(true);
@@ -93,7 +94,7 @@ export default function Review() {
         phone: draft.phone || undefined,
         birth_location: toStruct(draft.birth),
         present_location: toStruct(draft.present),
-        ...(!helping && referredDigits.length === 12
+        ...(!helping && parsePublicId(referredDigits)
           ? { referred_by_public_id: referredDigits }
           : {}),
         ...(helping
@@ -312,15 +313,13 @@ export default function Review() {
       {!helping && (
         <View style={styles.card}>
           <Field
-            label="Referred By (Public ID, optional)"
-            value={referredDigits.replace(/(\d{4})(?=\d)/g, "$1 ")}
-            onChangeText={(t) =>
-              setDraft({ referredBy: t.replace(/\D/g, "").slice(0, 12) })
-            }
+            label="Referred By: their Public ID (on their Q-Card), optional"
+            value={formatPublicId(referredDigits)}
+            onChangeText={(t) => setDraft({ referredBy: publicIdDigits(t) })}
             keyboardType="number-pad"
             placeholder="1234 5678 9012"
             error={
-              referredDigits.length > 0 && referredDigits.length !== 12
+              referredDigits.length > 0 && !parsePublicId(referredDigits)
                 ? "A Public ID has 12 digits (or leave it empty)."
                 : undefined
             }

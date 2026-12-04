@@ -78,7 +78,7 @@ const Ctx = createContext<AppState | null>(null);
 function rememberPublicId() {
   Q.peopleMe().then(
     (p) => {
-      if (p.search_code) setRememberedPublicId(p.search_code);
+      if (p.public_id) setRememberedPublicId(p.public_id);
     },
     () => undefined,
   );

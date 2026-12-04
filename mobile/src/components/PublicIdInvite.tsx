@@ -1,5 +1,5 @@
 /**
- * "Add member by Public ID": type the 12-digit Public ID; the person is looked up as soon as the
+ * "Add member by Public ID": type the 12-digit Public ID from their Q-Card; the person is looked up as soon as the
  * 12th digit is in and shown as a ProfileCard with an Invite button. Two steps on purpose — the
  * website's invite routes take a resolved user_id, never a raw Public ID (HANDOVER §4.15), so the
  * person is always confirmed before anything is sent.
@@ -39,7 +39,6 @@ export function PublicIdInvite({ onInvite, label = 'Add member by Public ID' }: 
     <View style={styles.box}>
       <Text style={styles.title}>{label}</Text>
       <PublicIdLookup
-        label="12-digit Public ID"
         code={code}
         onCode={(d) => {
           setCode(d);

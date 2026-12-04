@@ -1,6 +1,6 @@
 /**
- * Private timeline: profile, Private ID (masked; PIN to show for 30 s), public
- * search code, wallet, election history, personal details, message box
+ * Private timeline: profile, Private ID (masked; PIN to show for 30 s), Public
+ * ID (the 12 digits on the Q-Card), wallet, election history, personal details, message box
  * (private chats), posts removed by voting, settings.
  */
 
@@ -10,6 +10,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Q from '@/api/qumanity';
+import { formatPublicId } from '@/components/publicId.logic';
 import { PinPrompt } from '@/components/PinPrompt';
 import { Avatar, Card, ListRow, Screen, SectionTitle } from '@/components/ui';
 import { useApp } from '@/state/app';
@@ -25,7 +26,7 @@ export default function PrivateTimeline() {
   const [photoErr, setPhotoErr] = useState<string>();
   const [code, setCode] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  const [search, setSearch] = useState<string | null>(null);
+  const [publicId, setPublicId] = useState<string | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [symbol, setSymbol] = useState('₹');
   const [chats, setChats] = useState<Q.PrivateChat[]>([]);
@@ -33,7 +34,7 @@ export default function PrivateTimeline() {
 
   useFocusEffect(
     useCallback(() => {
-      Q.peopleMe().then((p) => setSearch(p.search_code), () => undefined);
+      Q.peopleMe().then((p) => setPublicId(p.public_id), () => undefined);
       Q.walletBalance().then((w) => setBalance(w.balance_qoins), () => undefined);
       Q.qoinsConfig().then((c) => setSymbol(c.symbol), () => undefined);
       Q.privateChats().then((c) => setChats(c.chats), () => undefined);
@@ -102,9 +103,9 @@ export default function PrivateTimeline() {
         </View>
         <View style={styles.idDivider} />
         <View style={styles.idCol}>
-          <Text style={type.micro}>SEARCH CODE · SHARE</Text>
+          <Text style={type.micro}>PUBLIC ID · SHARE</Text>
           <Text style={styles.idValue} selectable>
-            {search ? group(search, 4) : '…'}
+            {publicId ? formatPublicId(publicId) : '…'}
           </Text>
         </View>
       </View>

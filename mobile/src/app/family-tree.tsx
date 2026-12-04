@@ -425,7 +425,7 @@ export default function FamilyTree() {
           </Pressable>
         </View>
         <Text style={styles.metaText}>
-          If {linkFor?.name} is already on Qumanity, type their 12-digit Public ID. Check the card that appears, then tap Link: they appear as themselves in this tree.
+          If {linkFor?.name} is already on Qumanity, type the 12-digit Public ID from their Q-Card. Check the card that appears, then tap Link: they appear as themselves in this tree.
         </Text>
         <PublicIdLookup
           code={linkCode}

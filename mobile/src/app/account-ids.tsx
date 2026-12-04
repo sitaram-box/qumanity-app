@@ -17,8 +17,6 @@ import { BackHeader, Button, Card, ErrorText, Lead, Screen, SectionTitle } from 
 import { useApp } from '@/state/app';
 import { colors, fonts, radius, space, tint, type } from '@/theme';
 
-const group4 = (s: string) => s.replace(/(\d{4})(?=\d)/g, '$1 ');
-
 export default function AccountIds() {
   const { me, refreshMe } = useApp();
   const [rows, setRows] = useState<Q.AccountIdRow[] | null>(null);
@@ -136,7 +134,6 @@ export default function AccountIds() {
             <Text style={type.micro}>since {current.created_at.slice(0, 10)}</Text>
           </View>
           <Text style={styles.place}>{Q.placeLine(current.present_location_json)}</Text>
-          <Text style={styles.code}>Search code {group4(current.search_code)}</Text>
         </View>
       )}
 
@@ -191,5 +188,4 @@ const styles = StyleSheet.create({
   badgeText: { fontFamily: fonts.bold, fontSize: 10.5, letterSpacing: 0.5 },
   place: { color: colors.text, fontFamily: fonts.bold, fontSize: 16, marginTop: 4 },
   placeSmall: { color: colors.text, fontFamily: fonts.medium, fontSize: 14 },
-  code: { color: colors.dim, fontFamily: fonts.medium, fontSize: 12.5 },
 });

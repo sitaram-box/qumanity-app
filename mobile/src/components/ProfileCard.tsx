@@ -16,11 +16,11 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import * as Q from '@/api/qumanity';
 import { colors, fonts, radius, space } from '@/theme';
 import { Avatar } from './Avatar';
+import { THEIR_PUBLIC_ID_LABEL, formatPublicId, parsePublicId, publicIdDigits } from './publicId.logic';
 import { ErrorText, Field } from './ui';
 
 const GENDER: Record<string, string> = { male: 'Male', female: 'Female', both: 'Third gender' };
 export const PRIVATE_NAME = 'Private until you are family';
-const group4 = (s: string) => s.replace(/(\d{4})(?=\d)/g, '$1 ');
 
 /** The name to show for a found person (never the Account ID of a hidden member). */
 export const displayName = (p: Q.FoundPerson) => (p.hidden ? PRIVATE_NAME : p.name);
@@ -58,7 +58,7 @@ export function PublicIdLookup({
   onFound,
   code: codeProp,
   onCode,
-  label = 'Their 12-digit Public ID',
+  label = THEIR_PUBLIC_ID_LABEL,
   action,
 }: {
   found: Q.FoundPerson | null;
@@ -76,7 +76,7 @@ export function PublicIdLookup({
   // older lookup's result so a stale card can never appear.
   useEffect(() => {
     setError(undefined);
-    if (code.length !== 12 || found) return;
+    if (!parsePublicId(code) || found) return;
     let live = true;
     setBusy(true);
     Q.searchPerson(code)
@@ -93,9 +93,9 @@ export function PublicIdLookup({
     <View>
       <Field
         label={label}
-        value={group4(code)}
+        value={formatPublicId(code)}
         onChangeText={(t) => {
-          const d = t.replace(/\D/g, '').slice(0, 12);
+          const d = publicIdDigits(t);
           if (onCode) return onCode(d);
           setOwn(d);
           if (found) onFound(null);
