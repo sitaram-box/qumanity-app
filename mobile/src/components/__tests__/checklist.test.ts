@@ -71,19 +71,25 @@ describe('taskTag and taskRoute', () => {
 });
 
 describe('seenTasksForBoard', () => {
-  it('a Public Account: the village board is "public", every Global board is "global"', () => {
-    expect(seenTasksForBoard('village', false)).toEqual(['public']);
+  it('a Public Account: their own first Public board is "public", every Global board is "global"', () => {
+    expect(seenTasksForBoard('village', false, true)).toEqual(['public']);
     expect(seenTasksForBoard('country', false)).toEqual(['global']);
     expect(seenTasksForBoard('continent', false)).toEqual(['global']);
     expect(seenTasksForBoard('earth', false)).toEqual(['global']);
   });
 
+  it('a member whose location ends at a tehsil (no villages there): the tehsil board is "public"', () => {
+    expect(seenTasksForBoard('tehsil', false, true)).toEqual(['public']);
+    expect(seenTasksForBoard('district', false, true)).toEqual(['public']);
+  });
+
   it('a Global Account: the country board is both "Explore your country" and "global"', () => {
     expect(seenTasksForBoard('country', true)).toEqual(['public', 'global']);
     expect(seenTasksForBoard('earth', true)).toEqual(['global']);
+    expect(seenTasksForBoard('village', true, true)).toEqual([]);
   });
 
-  it('the boards in between complete nothing', () => {
+  it('the boards above their own one complete nothing', () => {
     for (const l of ['tehsil', 'district', 'state', 'zone']) expect(seenTasksForBoard(l, false)).toEqual([]);
   });
 });

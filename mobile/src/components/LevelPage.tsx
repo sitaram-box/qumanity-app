@@ -139,13 +139,16 @@ export function LevelPage({ accent, levels }: { title?: string; note?: string; a
       {(level === 'country' || level === 'zone') && placeId ? <PerceptionCard kind={level} id={placeId} name={placeName} /> : null}
 
       <View style={styles.boardWrap}>
-        {/* Getting started: seeing the village board (or, for a Global Account, the country
-            board) and any Global board ticks "public" / "global". reportSeen sends each at most
-            once per app run, and its reply is the updated checklist, so the task ticks at once. */}
+        {/* Getting started: seeing the member's own first Public board (village, or tehsil etc.
+            when their location ends above a village; for a Global Account, the country board)
+            and any Global board ticks "public" / "global". reportSeen sends each at most once
+            per app run, and its reply is the updated checklist, so the task ticks at once. */}
         <BoardView
           level={level}
           currency={currency}
-          onLoaded={(l) => seenTasksForBoard(l, !!me?.is_global_account).forEach((t) => reportSeen(t))}
+          onLoaded={(l) =>
+            seenTasksForBoard(l, !!me?.is_global_account, l === available[0] && Q.PUBLIC_LEVELS.includes(l)).forEach((t) => reportSeen(t))
+          }
         />
       </View>
 

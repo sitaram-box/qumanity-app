@@ -63,12 +63,16 @@ export function taskTag(key: ChecklistTaskKey, globalAccount: boolean): TaskTag 
 
 /**
  * Which "seen" tasks a board that has just loaded completes (website getting_started_core:
- * "public" = their village board, or their country board for a Global Account; "global" = their
+ * "public" = their own Public board, or their country board for a Global Account; "global" = their
  * country on Earth, i.e. any board on the Global tab).
+ *
+ * isOwnFirstPublicBoard: the first board on the member's Public tab -- their village, or the
+ * deepest place they have when their location ends above a village (e.g. a tehsil with no
+ * villages). The website's guide ticks "public" on opening that board, whatever its level.
  */
-export function seenTasksForBoard(level: string, globalAccount: boolean): SeenTask[] {
-  if (level === 'village') return globalAccount ? [] : ['public'];
+export function seenTasksForBoard(level: string, globalAccount: boolean, isOwnFirstPublicBoard = false): SeenTask[] {
   if (level === 'country') return globalAccount ? ['public', 'global'] : ['global'];
+  if (isOwnFirstPublicBoard) return globalAccount ? [] : ['public'];
   if (level === 'continent' || level === 'earth') return ['global'];
   return [];
 }
