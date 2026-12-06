@@ -237,8 +237,23 @@ export const board = (level: BoardLevel) => api<Board>(`/api/board/${level}`);
 export const createPost = (level: BoardLevel, content: string) => api<{ id: number }>('/api/board/post', { body: { level, content } });
 export const vote = (post_id: number, value: -1 | 0 | 1) => api<{ score: number }>('/api/board/vote', { body: { post_id, value } });
 export const comment = (post_id: number, text: string) => api<{ status: string }>('/api/board/comment', { body: { post_id, text } });
+/** The member's own posts returned to them, by the vote or (website 2026-12-04) by staff. */
 export const removedPosts = () =>
-  api<{ posts: { id: number; level: string; group: string; content: string; score: number; at: string }[] }>('/api/board/removed');
+  api<{
+    posts: {
+      id: number;
+      level: string;
+      group: string;
+      content: string;
+      score: number;
+      /** When it was returned (the moderation time if staff returned it). */
+      at: string;
+      /** True when a staff member returned it rather than the vote. */
+      by_staff?: boolean;
+      /** The staff member's reason, when by_staff. */
+      reason?: string | null;
+    }[];
+  }>('/api/board/removed');
 
 // ---------- Q-Punch council ----------
 export interface QPunch {

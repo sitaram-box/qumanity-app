@@ -1,7 +1,7 @@
 /**
  * Private timeline: profile, Private ID (masked; PIN to show for 30 s), Public
  * ID (the 12 digits on the Q-Card), wallet, election history, personal details, message box
- * (private chats), posts removed by voting, settings.
+ * (private chats), posts returned by the vote or by staff (with the reason), settings.
  */
 
 import { Ionicons } from '@expo/vector-icons';
@@ -155,13 +155,19 @@ export default function PrivateTimeline() {
 
       {removed.length > 0 && (
         <>
-          <SectionTitle>My removed posts</SectionTitle>
+          <SectionTitle>My returned posts</SectionTitle>
           {removed.map((p) => (
             <Card key={p.id}>
               <Text style={type.micro}>
-                {p.group} · {p.level} · score {p.score}
+                {p.group} · {p.level} · {p.by_staff ? `returned ${p.at.slice(0, 10)}` : `score ${p.score}`}
               </Text>
               <Text style={[type.body, { marginTop: 4 }]}>{p.content}</Text>
+              {p.by_staff && (
+                <View style={styles.staffNote}>
+                  <Ionicons name="information-circle-outline" size={15} color={colors.dim} />
+                  <Text style={styles.staffNoteText}>{p.reason?.trim() ? `Returned by staff: ${p.reason.trim()}` : 'Returned by staff'}</Text>
+                </View>
+              )}
             </Card>
           ))}
         </>
@@ -213,4 +219,15 @@ const styles = StyleSheet.create({
   detailLine: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   detailValue: { color: colors.text, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, marginTop: 1 },
   empty: { color: colors.dim, fontFamily: fonts.body, fontSize: 13 },
+  // A staff reason: muted, set apart by a hairline and an info icon, never alarm-red.
+  staffNote: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    marginTop: space.sm,
+    paddingTop: space.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.line,
+  },
+  staffNoteText: { flex: 1, color: colors.dim, fontFamily: fonts.body, fontSize: 13, lineHeight: 18, fontStyle: 'italic' },
 });
