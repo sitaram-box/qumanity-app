@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     backgroundColor: colors.panel,
     borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
     padding: space.md,
   },

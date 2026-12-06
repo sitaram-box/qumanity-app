@@ -47,7 +47,7 @@ function Row({ rank, name, n, top }: { rank: number; name: string; n: number; to
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.panel, borderRadius: radius.lg, padding: space.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  card: { backgroundColor: colors.panel, borderRadius: radius.lg, padding: space.lg, borderWidth: 1, borderColor: colors.line },
   total: { color: colors.gold, fontFamily: fonts.displayBold, fontSize: 34 },
   meta: { color: colors.dim, fontFamily: fonts.body, fontSize: 12.5 },
   h: { color: colors.text, fontFamily: fonts.bold, fontSize: 13.5, marginTop: space.md, marginBottom: 2 },

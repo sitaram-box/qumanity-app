@@ -56,7 +56,7 @@ export function PublicIdInvite({ onInvite, label = 'Add member by Public ID' }: 
 }
 
 const styles = StyleSheet.create({
-  box: { marginTop: space.lg, padding: space.md, borderRadius: radius.lg, backgroundColor: colors.panel, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  box: { marginTop: space.lg, padding: space.md, borderRadius: radius.lg, backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.line },
   title: { color: colors.text, fontFamily: fonts.bold, fontSize: 14, marginBottom: space.sm },
   ok: { color: colors.earth, fontFamily: fonts.medium, fontSize: 13, marginTop: space.sm },
 });

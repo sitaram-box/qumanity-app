@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: space.sm,
     borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.ink,
     overflow: 'hidden',

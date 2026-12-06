@@ -22,11 +22,15 @@
  * them (components/familyAdd.logic.ts). The website lets an admin of the right unit do these, and
  * explains otherwise. Counts are the website's cascade-aware recursive_member_count; a deceased
  * person shows 🕊️.
+ *
+ * 2026-12-07 (U6): the Personal tab opens on this view (FamilyTreeView embedded: no screen of its
+ * own and no back arrow), as the website's Personal tab opens on its Family Tree sub-tab. The
+ * /family-tree route still shows it as its own screen.
  */
 
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { Fragment, useCallback, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '@/api/client';
 import * as Q from '@/api/qumanity';
@@ -43,6 +47,29 @@ import { addOptionsWithCascade, moveItem, type Role } from '@/components/familyA
 const ACCENT = timelineColors.personal;
 
 export default function FamilyTree() {
+  return <FamilyTreeView />;
+}
+
+/**
+ * The title row when embedded in the Personal tab: no back arrow (it is a tab, not a pushed screen)
+ * and no "Family Tree" title (the sub-tab already says it) -- just the unit you're on and "Whole tree".
+ */
+function InlineHeader({ subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+  if (!subtitle && !right) return null;
+  return (
+    <View style={styles.inlineHead}>
+      <Text style={styles.inlineTitle} numberOfLines={1}>
+        {subtitle}
+      </Text>
+      {right}
+    </View>
+  );
+}
+
+export function FamilyTreeView({ embedded = false }: { embedded?: boolean }) {
+  // Embedded: the Personal tab's own Screen holds it, so no second Screen and no back arrow.
+  const Shell = embedded ? Fragment : Screen;
+  const Header = embedded ? InlineHeader : BackHeader;
   const router = useRouter();
   const [status, setStatus] = useState<Q.FamilyStatus | null>(null);
   const [trail, setTrail] = useState<{ id: number; name: string }[]>([]);
@@ -243,17 +270,17 @@ export default function FamilyTree() {
 
   if (!status) {
     return (
-      <Screen>
-        <BackHeader title="Family Tree" />
+      <Shell>
+        <Header title="Family Tree" />
         {error ? <ErrorText>{error}</ErrorText> : <ActivityIndicator color={colors.gold} style={{ marginTop: space.xl }} />}
-      </Screen>
+      </Shell>
     );
   }
 
   if (!status.activated) {
     return (
-      <Screen>
-        <BackHeader title="Family Tree" />
+      <Shell>
+        <Header title="Family Tree" />
         <View style={styles.empty}>
           <Ionicons name="git-network-outline" size={40} color={ACCENT} />
           <Text style={styles.emptyTitle}>Build your Family Tree</Text>
@@ -263,13 +290,13 @@ export default function FamilyTree() {
           </Lead>
           <Button title="Build your Family Tree" icon="git-network" onPress={() => router.push('/family-activate')} />
         </View>
-      </Screen>
+      </Shell>
     );
   }
 
   return (
-    <Screen>
-      <BackHeader
+    <Shell>
+      <Header
         title="Family Tree"
         subtitle={unit?.name}
         right={
@@ -518,7 +545,7 @@ export default function FamilyTree() {
             : undefined
         }
       />
-    </Screen>
+    </Shell>
   );
 }
 
@@ -666,6 +693,8 @@ function FounderAvatar({ person, deceased }: { person: Q.FamilyPerson; deceased:
 }
 
 const styles = StyleSheet.create({
+  inlineHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.md },
+  inlineTitle: { flex: 1, fontFamily: fonts.bold, fontSize: 17, color: colors.text },
   empty: { alignItems: 'center', gap: space.md, marginTop: space.xl, paddingHorizontal: space.md },
   emptyTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 17, textAlign: 'center' },
   chips: { gap: 6, paddingBottom: space.sm },
@@ -688,7 +717,7 @@ const styles = StyleSheet.create({
   youTag: { color: colors.gold, fontFamily: fonts.bold, fontSize: 10.5 },
   metaSmall: { color: colors.faint, fontFamily: fonts.body, fontSize: 10.5 },
   meta: { color: colors.dim, fontFamily: fonts.body, fontSize: 12.5, textAlign: 'center' },
-  unit: { padding: space.sm, borderRadius: radius.md, backgroundColor: colors.panel, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, gap: 4 },
+  unit: { padding: space.sm, borderRadius: radius.md, backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.line, gap: 4 },
   unitLabel: { color: colors.faint, fontFamily: fonts.bold, fontSize: 10, letterSpacing: 0.5 },
   unitTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   unitName: { color: colors.text, fontFamily: fonts.medium, fontSize: 13 },

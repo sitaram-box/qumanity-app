@@ -1,6 +1,7 @@
 /** Shared UI kit: screen shell, headers, text, buttons, fields, chips, cards, list rows, avatar, logo. */
 
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { ComponentProps, ReactNode } from 'react';
 import {
@@ -143,7 +144,11 @@ export function Button({
   size?: 'md' | 'sm';
   style?: StyleProp<ViewStyle>;
 }) {
-  const fg = variant === 'primary' ? colors.onAccent : colors.gold;
+  // The website's .qm-btn (2026-12-07, U6): pills. Primary = saffron → gold with navy text
+  // (style.css .qm-btn-primary); ghost = a faint cream wash, gold border, cream text and a gold icon
+  // (cosmic.css .qm-mandala-panel .qm-btn-ghost); soft = gold tint, gold text (app-only).
+  const fg = variant === 'primary' ? colors.ink : variant === 'ghost' ? colors.text : colors.gold;
+  const iconColor = variant === 'ghost' ? colors.gold : fg;
   return (
     <Pressable
       accessibilityRole="button"
@@ -161,11 +166,14 @@ export function Button({
         style,
       ]}
     >
+      {variant === 'primary' ? (
+        <LinearGradient colors={[colors.saffron, colors.gold]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.buttonFill} />
+      ) : null}
       {busy ? (
         <ActivityIndicator color={fg} />
       ) : (
         <>
-          {icon ? <Ionicons name={icon} size={size === 'sm' ? 15 : 18} color={fg} /> : null}
+          {icon ? <Ionicons name={icon} size={size === 'sm' ? 15 : 18} color={iconColor} /> : null}
           <Text style={[styles.buttonText, size === 'sm' && { fontSize: 13 }, { color: fg }]}>{title}</Text>
         </>
       )}
@@ -276,10 +284,20 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.lg, marginBottom: space.sm },
   sectionTitle: { fontFamily: fonts.bold, fontSize: 11.5, color: colors.faint, letterSpacing: 0.8, textTransform: 'uppercase' },
   error: { fontFamily: fonts.body, fontSize: 12.5, color: colors.danger, marginTop: 6 },
-  button: { height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
-  buttonSm: { height: 36, paddingHorizontal: space.md, borderRadius: 10 },
-  buttonPrimary: { backgroundColor: colors.gold },
-  buttonGhost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.line },
+  button: {
+    height: 48,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: space.sm,
+    paddingHorizontal: space.lg,
+  },
+  buttonSm: { height: 36, paddingHorizontal: space.md },
+  buttonPrimary: { backgroundColor: colors.gold }, // under the gradient, while it draws
+  buttonFill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  buttonGhost: { backgroundColor: 'rgba(245, 245, 220, 0.05)', borderWidth: 1, borderColor: colors.line },
   buttonSoft: { backgroundColor: colors.goldSoft },
   buttonText: { fontFamily: fonts.bold, fontSize: 15 },
   input: {
@@ -313,7 +331,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.panel,
     borderRadius: radius.lg,
     padding: space.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
     marginBottom: space.md,
   },
@@ -326,7 +344,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: 10,
     marginBottom: 6,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
   },
   rowIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
@@ -342,7 +360,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.panel,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
   },
   backTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },

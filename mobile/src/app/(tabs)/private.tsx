@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.panel,
     borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
     padding: space.md,
     marginBottom: space.md,

@@ -662,7 +662,7 @@ function Row({ k, v }: { k: string; v: string }) {
 
 const styles = StyleSheet.create({
   footerRow: { flexDirection: 'row', gap: space.sm },
-  card: { backgroundColor: colors.panel, borderRadius: radius.lg, padding: space.md, marginTop: space.sm, marginBottom: space.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, gap: 6 },
+  card: { backgroundColor: colors.panel, borderRadius: radius.lg, padding: space.md, marginTop: space.sm, marginBottom: space.sm, borderWidth: 1, borderColor: colors.line, gap: 6 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: space.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, marginVertical: space.xs },
   switchLabel: { flex: 1, color: colors.text, fontFamily: fonts.medium, fontSize: 14 },

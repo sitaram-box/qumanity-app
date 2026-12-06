@@ -1,6 +1,12 @@
 /**
  * Home page (signed out): who Qumanity is, the Sub-continent map, live member
  * statistics, and the two ways in — Sign in, or register a new member.
+ *
+ * 2026-12-07 (U6): the top is the website homepage's hero (templates/home.html .hm-hero, the
+ * 2026-12-02 short headline): the "Quantum + Humanity" chip, "One Humanity. Infinite
+ * Possibilities.", the short lead and the two buttons; the rest of the full lead follows (.hm-intro,
+ * without its first sentence, which the short lead already says), and the page ends with the
+ * website's invitation (.hm-final). Same words as the website.
  */
 
 import { Ionicons } from '@expo/vector-icons';
@@ -25,19 +31,30 @@ const GENDER_LABEL: Record<string, string> = { male: 'Male', female: 'Female', b
 
 export default function Welcome() {
   return (
-    <Screen
-      footer={
-        <View style={{ gap: space.sm }}>
-          <Button title="Sign in" icon="log-in-outline" onPress={() => router.push('/login')} />
-          <Button title="Register a new member" icon="person-add-outline" variant="ghost" onPress={() => router.push('/register')} />
-        </View>
-      }
-    >
-      <View style={styles.hero}>
-        <Lockup height={84} />
-        <Text style={styles.tag}>QUANTUM + HUMANITY</Text>
-        <Text style={styles.intro}>A governance protocol for humanity, harmony & peace — your voice, from your village all the way to Earth.</Text>
+    <Screen>
+      <View style={styles.nav}>
+        <Lockup height={40} />
       </View>
+
+      <View style={styles.hero}>
+        <View style={styles.chip}>
+          <View style={styles.chipDot} />
+          <Text style={styles.chipText}>QUANTUM + HUMANITY</Text>
+        </View>
+        <Text style={styles.h1} accessibilityRole="header">
+          One Humanity. Infinite Possibilities.
+        </Text>
+        <Text style={styles.lead}>Every village and every member has a verified place on one open record.</Text>
+        <View style={styles.ctas}>
+          <Button title="Create your account  →" onPress={() => router.push('/register')} />
+          <Button title="Sign in" icon="log-in-outline" variant="ghost" onPress={() => router.push('/login')} />
+        </View>
+      </View>
+
+      <Text style={styles.introLine}>
+        Where you live now, not just where you were born. Build your family tree and connect with your lineage. Elections rotate by the zodiac calendar. Service is logged and, in time, rewarded.
+        Nothing here needs to be re-verified, and nothing can quietly disappear.
+      </Text>
 
       <View style={styles.mapCard}>
         <View style={styles.mapFrame}>
@@ -70,6 +87,16 @@ export default function Welcome() {
       <IndiaScoreboard />
       <MemberReviews />
       <AboutStats />
+
+      <View style={styles.final}>
+        <Text style={styles.finalTitle}>There is a place for you here.</Text>
+        <Text style={styles.finalText}>Thinkers, engineers, farmers, teachers, dreamers — Qumanity is built one village, one member, at a time.</Text>
+        <View style={styles.ctas}>
+          <Button title="Create your account  →" onPress={() => router.push('/register')} />
+          <Button title="Sign in" icon="log-in-outline" variant="ghost" onPress={() => router.push('/login')} />
+        </View>
+        <Text style={styles.vasu}>वसुधैव कुटुम्बकम् — the world is one family</Text>
+      </View>
     </Screen>
   );
 }
@@ -261,21 +288,45 @@ const styles = StyleSheet.create({
     width: 220,
     backgroundColor: colors.panel,
     borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
     padding: space.md,
     gap: 6,
   },
   reviewText: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.text },
   reviewBy: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.faint },
-  hero: { alignItems: 'center', marginTop: space.md, marginBottom: space.lg },
-  tag: { fontFamily: fonts.bold, fontSize: 10.5, color: colors.dim, letterSpacing: 2.5, marginTop: 2 },
-  intro: { fontFamily: fonts.body, color: colors.text, fontSize: 14.5, lineHeight: 21, textAlign: 'center', marginTop: space.md, paddingHorizontal: space.sm },
+  nav: { alignItems: 'center', marginTop: space.sm },
+  // .hm-hero: centred; .hm-chip (saffron 10% wash, gold border, gold uppercase, saffron dot with a glow)
+  hero: { alignItems: 'center', paddingTop: 40, paddingBottom: space.xl },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255, 153, 51, 0.1)',
+    borderWidth: 1,
+    borderColor: colors.line,
+    marginBottom: 20,
+  },
+  chipDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.saffron, shadowColor: colors.saffron, shadowOpacity: 0.6, shadowRadius: 5, shadowOffset: { width: 0, height: 0 } },
+  chipText: { fontFamily: fonts.bold, fontSize: 11.5, letterSpacing: 1.6, color: colors.gold },
+  // .hm-hero h1: Fraunces 600, line-height 1.12, slightly tight tracking
+  h1: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38, letterSpacing: -0.5, color: colors.text, textAlign: 'center', marginBottom: 20 },
+  lead: { fontFamily: fonts.body, fontSize: 16.5, lineHeight: 26, color: colors.text, textAlign: 'center', marginBottom: 28, paddingHorizontal: space.sm },
+  ctas: { alignSelf: 'stretch', gap: space.sm },
+  introLine: { fontFamily: fonts.body, fontSize: 15, lineHeight: 24, color: colors.dim, textAlign: 'center', marginBottom: space.xl },
+  // .hm-final: the closing invitation
+  final: { alignItems: 'center', marginTop: space.xxl, paddingTop: space.xl, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  finalTitle: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: colors.text, textAlign: 'center', marginBottom: space.md },
+  finalText: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.dim, textAlign: 'center', marginBottom: space.xl },
+  vasu: { fontFamily: fonts.medium, fontSize: 13, color: colors.gold, textAlign: 'center', marginTop: space.lg },
   mapCard: {
     alignItems: 'center',
     backgroundColor: colors.panel,
     borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
     padding: space.md,
   },
@@ -291,7 +342,7 @@ const styles = StyleSheet.create({
     gap: space.sm,
     backgroundColor: colors.panel,
     borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
     padding: 10,
   },
@@ -304,7 +355,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.panel,
     borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
     paddingVertical: 10,
     paddingHorizontal: space.sm,
@@ -319,7 +370,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     backgroundColor: colors.panel,
     borderRadius: 10,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
     paddingVertical: 7,
     paddingHorizontal: 10,
@@ -334,7 +385,7 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: colors.panel,
     borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
     paddingVertical: 5,
     paddingHorizontal: 10,

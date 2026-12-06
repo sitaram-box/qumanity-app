@@ -181,7 +181,7 @@ export default function AccountIds() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.panel, borderRadius: radius.lg, padding: space.md, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, marginBottom: space.md, gap: 4 },
+  card: { backgroundColor: colors.panel, borderRadius: radius.lg, padding: space.md, borderWidth: 1, borderColor: colors.line, marginBottom: space.md, gap: 4 },
   active: { borderColor: colors.earth },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, height: 22, borderRadius: 11 },
