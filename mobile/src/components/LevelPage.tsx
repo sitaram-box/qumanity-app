@@ -14,7 +14,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as Q from '@/api/qumanity';
 import { useApp } from '@/state/app';
 import { colors, fonts, radius, space, tint } from '@/theme';
+import { reportSeen } from '@/lib/checklist';
 import { BoardView } from './Board';
+import { seenTasksForBoard } from './checklist.logic';
 import { ContactAgentSheet } from './ContactAgentSheet';
 import { ElectionSentimentCard } from './ElectionSentimentCard';
 import { GroupsSheet } from './GroupsSheet';
@@ -137,7 +139,14 @@ export function LevelPage({ accent, levels }: { title?: string; note?: string; a
       {(level === 'country' || level === 'zone') && placeId ? <PerceptionCard kind={level} id={placeId} name={placeName} /> : null}
 
       <View style={styles.boardWrap}>
-        <BoardView level={level} currency={currency} />
+        {/* Getting started: seeing the village board (or, for a Global Account, the country
+            board) and any Global board ticks "public" / "global". reportSeen sends each at most
+            once per app run, and its reply is the updated checklist, so the task ticks at once. */}
+        <BoardView
+          level={level}
+          currency={currency}
+          onLoaded={(l) => seenTasksForBoard(l, !!me?.is_global_account).forEach((t) => reportSeen(t))}
+        />
       </View>
 
       <QPunchSheet level={level} visible={council} onClose={() => setCouncil(false)} />

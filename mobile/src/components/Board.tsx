@@ -6,7 +6,7 @@
  */
 
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Q from '@/api/qumanity';
 import { colors, fonts, radius, space, tint } from '@/theme';
@@ -15,8 +15,11 @@ import { ErrorText } from './ui';
 
 const MAX_POST = 1000;
 
-export function BoardView({ level, currency }: { level: Q.BoardLevel; currency: string }) {
+export function BoardView({ level, currency, onLoaded }: { level: Q.BoardLevel; currency: string; onLoaded?: (level: Q.BoardLevel) => void }) {
   const [data, setData] = useState<Q.Board | null>(null);
+  // Kept in a ref so a new callback from the parent never reloads the board.
+  const loaded = useRef(onLoaded);
+  loaded.current = onLoaded;
   const [error, setError] = useState<string>();
   const [frozen, setFrozen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -25,6 +28,7 @@ export function BoardView({ level, currency }: { level: Q.BoardLevel; currency: 
     try {
       setError(undefined);
       setData(await Q.board(level));
+      loaded.current?.(level);
     } catch (e) {
       setError((e as Error).message);
     }

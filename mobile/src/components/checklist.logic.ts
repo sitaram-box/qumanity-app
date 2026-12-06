@@ -61,6 +61,18 @@ export function taskTag(key: ChecklistTaskKey, globalAccount: boolean): TaskTag 
   }
 }
 
+/**
+ * Which "seen" tasks a board that has just loaded completes (website getting_started_core:
+ * "public" = their village board, or their country board for a Global Account; "global" = their
+ * country on Earth, i.e. any board on the Global tab).
+ */
+export function seenTasksForBoard(level: string, globalAccount: boolean): SeenTask[] {
+  if (level === 'village') return globalAccount ? [] : ['public'];
+  if (level === 'country') return globalAccount ? ['public', 'global'] : ['global'];
+  if (level === 'continent' || level === 'earth') return ['global'];
+  return [];
+}
+
 /** Where tapping an unfinished task takes the member. */
 export function taskRoute(key: ChecklistTaskKey, globalAccount: boolean): string {
   switch (key) {

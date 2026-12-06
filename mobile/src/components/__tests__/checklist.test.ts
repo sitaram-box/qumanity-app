@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bonusLine,
   celebrationAmount,
+  seenTasksForBoard,
   showChecklist,
   taskLabel,
   taskRoute,
@@ -66,6 +67,24 @@ describe('taskTag and taskRoute', () => {
     expect(taskRoute('contact', false)).toBe('/profile-change');
     expect(taskTag('key', false)).toBe('private');
     expect(taskTag('family', false)).toBe('personal');
+  });
+});
+
+describe('seenTasksForBoard', () => {
+  it('a Public Account: the village board is "public", every Global board is "global"', () => {
+    expect(seenTasksForBoard('village', false)).toEqual(['public']);
+    expect(seenTasksForBoard('country', false)).toEqual(['global']);
+    expect(seenTasksForBoard('continent', false)).toEqual(['global']);
+    expect(seenTasksForBoard('earth', false)).toEqual(['global']);
+  });
+
+  it('a Global Account: the country board is both "Explore your country" and "global"', () => {
+    expect(seenTasksForBoard('country', true)).toEqual(['public', 'global']);
+    expect(seenTasksForBoard('earth', true)).toEqual(['global']);
+  });
+
+  it('the boards in between complete nothing', () => {
+    for (const l of ['tehsil', 'district', 'state', 'zone']) expect(seenTasksForBoard(l, false)).toEqual([]);
   });
 });
 
