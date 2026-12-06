@@ -5,6 +5,7 @@
 
 import type { ChecklistState, SeenTask } from '@/components/checklist.logic';
 import type { OnboardingStatus } from '@/components/onboarding.logic';
+import type { ContactValues, ProfileSaveResult, ProfileSaveState } from '@/components/profileEdit.logic';
 import { api, upload } from './client';
 
 // ---------- shared shapes ----------
@@ -932,9 +933,18 @@ export const perceptionVote = (kind: 'country' | 'zone', id: string, vote: 'pro'
 export const referrerMe = () => api<{ code: { code: string; uses: number } | null; pending: boolean }>('/api/referrer/me');
 export const referrerApply = (note: string) => api<{ status: string }>('/api/referrer/apply', { body: { note } });
 
-/** Name/email/phone changes, and DOB/time/places which only a council can approve. */
-export const requestProfileChange = (fields: { name?: string; middle_name?: string; email?: string; phone?: string; dob?: string; tob?: string; reason: string }) =>
+/** Date/time of birth, which only a council can approve. (Name, middle name, email and phone go
+ * through saveProfile; this legacy route still accepts them for older app versions.) */
+export const requestProfileChange = (fields: { dob?: string; tob?: string; reason: string }) =>
   api<{ status?: string; message?: string }>('/api/dashboard/edit-request', { body: fields });
+
+/** Edit Profile, add vs. change (website profile_edit_core.py): saved values, verified flags, the waiting change. */
+export const profileSaveState = () => api<ProfileSaveState>('/api/profile/save');
+/** Send only the touched fields ("" clears one); `reason` is needed when a filled field changes. */
+export const saveProfile = (fields: Partial<ContactValues> & { reason?: string }) =>
+  api<ProfileSaveResult>('/api/profile/save', { body: fields });
+/** Withdraws the member's own waiting PC- change (404 if none). */
+export const cancelProfileChange = () => api<{ status: string; state: ProfileSaveState }>('/api/profile/save/cancel', { body: {} });
 
 // ---------- website parity (2026-10-06) ----------
 export const collectiveKarma = (level: BoardLevel, id: string) =>

@@ -134,7 +134,7 @@ export default function PrivateTimeline() {
       <ListRow icon="checkbox" accent={ACCENT} title="Election history" subtitle="National · State · Q-Punch" onPress={() => router.push('/election-history')} />
       <ListRow icon="git-network" accent={timelineColors.personal} title="Family Tree" subtitle="Your family units · members · invite by Public ID" onPress={() => router.push('/family-tree')} />
       <ListRow icon="planet" accent={colors.violet} title="Time-box & Kundali" subtitle="Panchang · Moon · Kundali · Karma" onPress={() => router.push('/sky')} />
-      <ListRow icon="create" accent={colors.saffron} title="Change my profile" subtitle="Name, contact, birth details — council approves" onPress={() => router.push('/profile-change')} />
+      <ListRow icon="create" accent={colors.saffron} title="Change my profile" subtitle="Name, email, phone · birth details" onPress={() => router.push('/profile-change')} />
       <ListRow icon="person-circle" accent={colors.teal} title="Personal details" subtitle="Relationship, work profile" onPress={() => router.push('/personal-details')} />
 
       <SectionTitle>Message box</SectionTitle>
