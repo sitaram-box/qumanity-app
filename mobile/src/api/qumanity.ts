@@ -748,6 +748,83 @@ export const searchGroup = (name: string, level: BoardLevel, offset = 0) =>
   api<SearchResult>(searchPath(name, { kind: 'places', exact: 1, limit: 20, level, offset }));
 /** One person again by their Public ID (a recent search reopened). */
 export const searchPersonById = (publicId: string) => api<SearchResult>(searchPath(publicId, { kind: 'people' }));
+
+// ---------- explore: GET /api/explore/<Location ID> (website explore_core.py, 2026-12-04) ----------
+// Any place's Collective Board, read-only, with its level chain and statistics. Every write flag
+// is false, even for residents (they post and vote on their own board, /api/board/<level>). For a
+// visitor, a hidden author or commenter arrives as "Private member" with no ID or photo, and
+// counts of 1-4 as the string "<5". Errors: 404 unknown Location ID, 503 {warming_up}.
+
+export interface ExploreCrumb {
+  level: BoardLevel;
+  label: string;
+  id: string;
+  name: string;
+}
+export interface ExploreComment {
+  id?: number;
+  who: string;
+  text: string;
+  at: string;
+  gender?: Gender | null;
+  profile_picture_url?: string | null;
+  /** A hidden member, shown to a visitor as "Private member". */
+  private?: boolean;
+}
+export interface ExplorePost {
+  id: number;
+  author: string;
+  author_gender?: Gender | null;
+  author_profile_picture_url?: string | null;
+  author_public_id?: string | null;
+  author_private?: boolean;
+  title?: string | null;
+  content: string;
+  /** 'active' is open for voting; 'freeze' is closed (elevated ones also carry elevated_to). */
+  status: string;
+  score: number;
+  created_at: string;
+  voting_end: string;
+  origin: { level: string; score: number; from_level?: string; to_level?: string } | null;
+  elevated_to: string | null;
+  comments: ExploreComment[];
+  post_kind?: 'member' | 'council_update' | 'test' | (string & {});
+  is_demo_post?: boolean;
+  reactions?: { agree?: number; disagree?: number } | null;
+  reward?: { qoins: number; inr?: number } | null;
+}
+export interface ExploreBoard {
+  group: string;
+  label: string;
+  level: BoardLevel;
+  /** A number, or "<5" for a visitor. */
+  members: number | string;
+  qoins: number;
+  readonly: true;
+  posts: ExplorePost[];
+}
+export interface ExploreStats {
+  total_humans: number | string;
+  gender: Record<string, number | string>;
+  age_bands: { code: string; label: string; count: number | string }[];
+  elements: Record<string, number | string>;
+  karma_total?: number | string | null;
+}
+export interface Explore {
+  place: { id: string; level: BoardLevel; name: string; label: string };
+  breadcrumb: ExploreCrumb[];
+  tab: 'public' | 'global';
+  /** The viewer lives here (everyone lives on Earth). */
+  resident: boolean;
+  /** null when the place has no board (should not happen for an indexed place). */
+  board: ExploreBoard | null;
+  stats: ExploreStats;
+  notices: { id: number; title: string | null; body: string; at: string }[];
+  /** Staff tools (website only): ignored by the app. */
+  staff: unknown;
+}
+/** A Location ID may hold "/" (zones: "IND/CS"): each part is encoded and the slashes kept. */
+export const explore = (locationId: string) => api<Explore>(`/api/explore/${locationId.split('/').map(encodeURIComponent).join('/')}`);
 export interface FoundPerson {
   user_id: number;
   /** For a hidden member this is their Account ID standing in for the name — never show it;

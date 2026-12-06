@@ -119,6 +119,7 @@ function Navigator({ ready }: { ready: boolean }) {
         <Stack.Screen name="settings" />
         <Stack.Screen name="place/[level]/[id]" />
         <Stack.Screen name="search" options={{ animation: 'fade' }} />
+        <Stack.Screen name="explore/[id]" />
       </Stack.Protected>
     </Stack>
   );

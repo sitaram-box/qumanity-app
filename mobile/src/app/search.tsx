@@ -12,7 +12,7 @@
  * - People come after. Tapping one opens the profile sheet (Message, Add to Family).
  * - Recent searches are kept on this phone only (lib/recentSearches.ts).
  *
- * Tapping a place opens its statistics for now; Explore (read-only boards) comes next.
+ * Tapping a place (a result or a recent one) opens Explore, its read-only board (app/explore/[id].tsx).
  */
 
 import { Ionicons } from '@expo/vector-icons';
@@ -139,7 +139,7 @@ export default function SearchScreen() {
   }
 
   function openPlace(p: { id: string; level: Q.BoardLevel; name: string }) {
-    router.push({ pathname: '/place/[level]/[id]', params: { level: p.level, id: p.id, name: p.name } });
+    router.push({ pathname: '/explore/[id]', params: { id: p.id, name: p.name } });
   }
 
   function pickPlace(p: Q.SearchPlace) {
