@@ -7,6 +7,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { currentServer, loadStoredSession, setServer as saveServer, setToken, setUnauthorizedHandler } from '@/api/client';
 import type { Place } from '@/api/locations';
 import * as Q from '@/api/qumanity';
+import { resetChecklist } from '@/lib/checklist';
 import { setRememberedPublicId } from '@/lib/remembered';
 import type { Religion } from '@/components/registration.logic';
 
@@ -91,6 +92,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [draft, setDraftState] = useState<Draft>(emptyDraft);
 
   const signOut = useCallback(async () => {
+    resetChecklist();
     await setToken(null);
     setMe(null);
     setStage('signedOut');
@@ -132,6 +134,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       },
       signIn: async (privateId, pin) => {
         const { token } = await Q.login(privateId, pin);
+        resetChecklist(); // a sign-in ends "Skip for now"
         await setToken(token);
         await loadMe();
         rememberPublicId();

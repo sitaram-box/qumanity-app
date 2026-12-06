@@ -5,6 +5,7 @@ import { useEffect, useRef, type ComponentProps } from 'react';
 import * as Q from '@/api/qumanity';
 import DashboardHeader from '@/components/DashboardHeader';
 import { nextOnboardingStep } from '@/components/onboarding.logic';
+import { refreshChecklist } from '@/lib/checklist';
 import { hasWelcomeCode } from '@/lib/welcomeCode';
 import { useApp } from '@/state/app';
 import { colors, fonts, timelineColors } from '@/theme';
@@ -55,6 +56,9 @@ export default function TabsLayout() {
       else if (next === 'rate') router.push('/rate');
     };
     Q.onboarding().then(go, () => go(null));
+    // Getting started: fetched on every app open, which is also when the website credits the
+    // welcome bonus if every task is already done (the Private tab then shows the celebration).
+    refreshChecklist();
   }, [router]);
 
   // 2026-11-08 (Phase 2): a Global Account's Present Location is outside the 10 Public Account

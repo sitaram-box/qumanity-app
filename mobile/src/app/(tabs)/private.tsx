@@ -10,7 +10,9 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Q from '@/api/qumanity';
+import { ChecklistCard } from '@/components/ChecklistCard';
 import { formatPublicId } from '@/components/publicId.logic';
+import { refreshChecklist, useChecklist } from '@/lib/checklist';
 import { PinPrompt } from '@/components/PinPrompt';
 import { Avatar, Card, ListRow, Screen, SectionTitle } from '@/components/ui';
 import { useApp } from '@/state/app';
@@ -34,6 +36,7 @@ export default function PrivateTimeline() {
 
   useFocusEffect(
     useCallback(() => {
+      refreshChecklist();
       Q.peopleMe().then((p) => setPublicId(p.public_id), () => undefined);
       Q.walletBalance().then((w) => setBalance(w.balance_qoins), () => undefined);
       Q.qoinsConfig().then((c) => setSymbol(c.symbol), () => undefined);
@@ -41,6 +44,12 @@ export default function PrivateTimeline() {
       Q.removedPosts().then((r) => setRemoved(r.posts), () => undefined);
     }, []),
   );
+
+  // The welcome bonus was just credited: show the new balance.
+  const { celebrate } = useChecklist();
+  useEffect(() => {
+    if (celebrate) Q.walletBalance().then((w) => setBalance(w.balance_qoins), () => undefined);
+  }, [celebrate]);
 
   // The revealed Private ID hides itself again after 30 seconds.
   useEffect(() => {
@@ -91,6 +100,7 @@ export default function PrivateTimeline() {
       </View>
 
       {photoErr && <Text style={[type.small, { color: colors.danger, marginBottom: space.sm }]}>{photoErr}</Text>}
+      <ChecklistCard me={me} />
       <View style={styles.idCard}>
         <View style={styles.idCol}>
           <Text style={type.micro}>PRIVATE ID · SECRET</Text>

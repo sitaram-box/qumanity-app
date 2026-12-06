@@ -3,6 +3,7 @@
  * (app.py, board_core.py, social_core.py, wallet_core.py, qoin_core.py).
  */
 
+import type { ChecklistState, SeenTask } from '@/components/checklist.logic';
 import type { OnboardingStatus } from '@/components/onboarding.logic';
 import { api, upload } from './client';
 
@@ -858,6 +859,10 @@ export const onboarding = () => api<Onboarding>('/api/onboarding');
 export const setTour = (status: 'done' | 'skipped') => api<Onboarding>('/api/onboarding/tour', { body: { status } });
 /** The member typed the last 3 digits of their Private ID on "Keep your key": the welcome is done. */
 export const welcomeDone = () => api<Onboarding>('/api/onboarding/welcome', { body: {} });
+/** Getting started checklist. The GET also credits the held welcome bonus once every task is done. */
+export const checklist = () => api<ChecklistState>('/api/onboarding/checklist');
+/** The member was shown their village board ("public") or their country on Earth ("global"). */
+export const checklistSeen = (seen: SeenTask) => api<ChecklistState>('/api/onboarding/checklist', { body: { seen } });
 export const submitReview = (rating: number, text: string, allow_public: boolean) =>
   api<{ status: string }>('/api/reviews', { body: { rating, text, allow_public, client: 'app' } });
 export const declineReview = () => api<{ status: string }>('/api/reviews', { body: { decline: true } });
