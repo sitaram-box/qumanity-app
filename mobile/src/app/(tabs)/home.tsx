@@ -184,7 +184,16 @@ export default function HomeTab() {
 
   return (
     <Screen>
-      <TabHeading title="Home" note="Private chats, Groups, Areas, Councils and Cases — in one place." accent={colors.gold} />
+      <TabHeading
+        title="Home"
+        note="Private chats, Groups, Areas, Councils and Cases — in one place."
+        accent={colors.gold}
+        right={
+          <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search places and people" hitSlop={8} style={styles.searchBtn}>
+            <Ionicons name="search" size={18} color={colors.text} />
+          </Pressable>
+        }
+      />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll} contentContainerStyle={styles.filterInner}>
         {FILTERS.map((f) => {
@@ -224,6 +233,7 @@ export default function HomeTab() {
 }
 
 const styles = StyleSheet.create({
+  searchBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.panelRaised, borderWidth: 1, borderColor: colors.line },
   filterScroll: { flexGrow: 0, marginBottom: space.md },
   filterInner: { gap: 6, paddingRight: space.sm },
   filterChip: { height: 30, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.panel, justifyContent: 'center' },

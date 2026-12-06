@@ -681,6 +681,73 @@ export const invite = (group_id: number, user_id: number) => api<{ status: strin
 /** Open (or find) a direct private chat with someone you already share a group with. */
 export const openChatWith = (user_id: number) => api<{ chat_id: number }>('/api/people/open-chat', { body: { user_id } });
 export const messageRequest = (user_id: number, text: string) => api<{ status: string }>('/api/people/message', { body: { user_id, text } });
+
+// ---------- universal search: GET /api/search (website search_core.py, 2026-12-04) ----------
+// One box for places and people, the website's own matching and ranking. People are found by name
+// only inside the searcher's Family, Friends and Second-degree circles (the server enforces it);
+// anyone by their exact 12-digit Public ID. Errors: 503 {warming_up} while the place index builds
+// after a deploy, 429 {rate_limited} past 10 searches a second (see components/search.logic.ts).
+
+export type SearchMatch = 'id' | 'exact' | 'prefix' | 'word' | 'variant' | 'inside' | 'typo' | (string & {});
+export interface SearchPlace {
+  type: 'place';
+  id: string;
+  level: BoardLevel;
+  name: string;
+  /** "Bawana, North West Delhi, Delhi" */
+  context: string;
+  match: SearchMatch;
+  /** In the searcher's own District. */
+  near: boolean;
+  /** Found through another name: "Odisha" via its former name "Orissa". */
+  via?: { name: string; kind: string };
+}
+/** A folded set of same-name places ("Rampur, 5 tehsils"): expand with searchGroup(). */
+export interface SearchGroupRow {
+  type: 'group';
+  level: BoardLevel;
+  name: string;
+  count: number;
+  match: SearchMatch;
+}
+export interface SearchLevelGroup {
+  level: BoardLevel;
+  items: (SearchPlace | SearchGroupRow)[];
+  /** More rows at this level: page them with searchLevel(). */
+  more: boolean;
+}
+export interface SearchPerson extends FoundPerson {
+  type: 'person';
+  public_id?: string | null;
+  /** This is the searcher themself. */
+  you: boolean;
+  match: SearchMatch;
+  circle?: 'family' | 'friends' | 'second';
+  circle_label?: string;
+  /** Staff (Mentor / Manager / Council) whose role covers the person's place: their place chain. */
+  chain?: Partial<Record<BoardLevel, { id: string; name: string }>>;
+}
+export interface SearchResult {
+  query: string;
+  detected: 'empty' | 'text' | 'location_id' | 'public_id' | 'account_id';
+  /** How a "Puri, Orissa" qualifier was read. */
+  read_as: { typed: string; places: { id?: string; name: string }[] }[];
+  groups: SearchLevelGroup[];
+  people: SearchPerson[];
+}
+const searchPath = (q: string, params: Record<string, string | number> = {}) =>
+  `/api/search?${Object.entries(params)
+    .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}&`)
+    .join('')}q=${encodeURIComponent(q)}`;
+export const search = (q: string) => api<SearchResult>(searchPath(q));
+/** "More villages": one level, 20 rows a page. */
+export const searchLevel = (q: string, level: BoardLevel, offset = 0) =>
+  api<SearchResult>(searchPath(q, { kind: 'places', limit: 20, level, offset }));
+/** Expand a folded row ("Rampur, 5 tehsils"): exact names only, one level, 20 a page. */
+export const searchGroup = (name: string, level: BoardLevel, offset = 0) =>
+  api<SearchResult>(searchPath(name, { kind: 'places', exact: 1, limit: 20, level, offset }));
+/** One person again by their Public ID (a recent search reopened). */
+export const searchPersonById = (publicId: string) => api<SearchResult>(searchPath(publicId, { kind: 'people' }));
 export interface FoundPerson {
   user_id: number;
   /** For a hidden member this is their Account ID standing in for the name — never show it;
