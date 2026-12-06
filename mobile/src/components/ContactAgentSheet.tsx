@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Q from '@/api/qumanity';
 import { Button, Chip, ErrorText, Field } from '@/components/ui';
 import { colors, fonts, space } from '@/theme';
+import { CosmicBackground } from './CosmicBackground';
 
 const CASE_TYPES: { key: Q.CaseType; label: string }[] = [
   { key: 'commerce', label: 'Commerce' },
@@ -53,6 +54,7 @@ export function ContactAgentSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <CosmicBackground />
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Contact Agent</Text>

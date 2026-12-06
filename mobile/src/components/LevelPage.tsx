@@ -22,6 +22,7 @@ import { ElectionSentimentCard } from './ElectionSentimentCard';
 import { GroupsSheet } from './GroupsSheet';
 import { PerceptionCard } from './PerceptionCard';
 import { QPunchSheet } from './QPunchSheet';
+import { CosmicBackground } from './CosmicBackground';
 
 const LABEL: Record<Q.BoardLevel, string> = {
   village: 'Village',
@@ -75,6 +76,7 @@ export function LevelPage({ accent, levels }: { title?: string; note?: string; a
 
   return (
     <View style={styles.page}>
+      <CosmicBackground />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabs} contentContainerStyle={styles.tabsInner}>
         {available.map((l) => {
           const on = l === level;

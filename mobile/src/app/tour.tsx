@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Q from '@/api/qumanity';
 import { Button, Logo } from '@/components/ui';
 import { colors, fonts, radius, space, timelineColors, tint } from '@/theme';
+import { CosmicBackground } from '@/components/CosmicBackground';
 
 type Icon = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -163,6 +164,7 @@ export default function Tour() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <CosmicBackground />
       <View style={styles.top}>
         <Text style={styles.count}>
           {index + 1} / {SLIDES.length}

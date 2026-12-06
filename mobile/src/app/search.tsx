@@ -45,6 +45,7 @@ import {
 } from '@/components/search.logic';
 import { clearRecent, loadRecent, rememberSearch } from '@/lib/recentSearches';
 import { colors, fonts, radius, space } from '@/theme';
+import { CosmicBackground } from '@/components/CosmicBackground';
 
 type Row = Q.SearchPlace | Q.SearchGroupRow;
 type LevelRows = { level: Q.BoardLevel; items: Row[]; more: boolean; nextOffset: number; loading?: boolean };
@@ -215,6 +216,7 @@ export default function SearchScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <CosmicBackground />
       <View style={styles.bar}>
         <Ionicons name="search" size={18} color={colors.dim} />
         <TextInput

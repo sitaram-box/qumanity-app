@@ -38,6 +38,7 @@ import { Avatar } from '@/components/Avatar';
 import { MembersSheet } from '@/components/MembersSheet';
 import { BackHeader, Button, ErrorText, Field } from '@/components/ui';
 import { colors, fonts, radius, space } from '@/theme';
+import { CosmicBackground } from '@/components/CosmicBackground';
 
 const POLL_MS = 4000;
 
@@ -176,6 +177,7 @@ export default function Chat() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <CosmicBackground />
       <View style={{ flex: 1 }}>
         <View style={{ paddingHorizontal: space.lg, paddingTop: space.md }}>
           <BackHeader

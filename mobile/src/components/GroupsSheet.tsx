@@ -16,6 +16,7 @@ import * as Q from '@/api/qumanity';
 import { colors, fonts, space } from '@/theme';
 import { LocalAreas } from './LocalAreas';
 import { ErrorText } from './ui';
+import { CosmicBackground } from './CosmicBackground';
 
 const BELOW: Partial<Record<Q.BoardLevel, string>> = {
   earth: 'Continents',
@@ -30,6 +31,7 @@ const BELOW: Partial<Record<Q.BoardLevel, string>> = {
 export function GroupsSheet({ level, struct, onClose }: { level: Q.BoardLevel; struct: Q.LocationStruct; onClose: () => void }) {
   return (
     <SafeAreaView style={styles.safe}>
+      <CosmicBackground />
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>{level === 'village' ? 'Local Areas' : 'Sub-Groups'}</Text>

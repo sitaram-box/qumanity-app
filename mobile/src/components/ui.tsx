@@ -19,6 +19,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 import { LOGO_SVG } from '@/brand/logoSvg';
 import { colors, fonts, radius, space, tint, type } from '@/theme';
+import { CosmicBackground } from './CosmicBackground';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -32,6 +33,7 @@ export function Screen({ children, scroll = true, footer }: { children: ReactNod
   );
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <CosmicBackground />
       <View style={{ flex: 1 }}>
         {body}
         {footer ? <View style={styles.footer}>{footer}</View> : null}

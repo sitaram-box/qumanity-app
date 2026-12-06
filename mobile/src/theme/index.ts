@@ -1,5 +1,7 @@
 /**
- * Qumanity design system — dark-first, the website's saffron/gold on deep night blue.
+ * Qumanity design system — the website's cosmic theme (static/css/cosmic.css :root and its
+ * "shared scoped dark-theme token override", which the Dashboard, Register and Login pages use),
+ * copied value for value on 2026-12-06.
  *
  * One scale for the whole app so screens stay compact and consistent:
  *   type   — 5 text sizes (title 21, heading 16, body 14.5, small 12.5, micro 11)
@@ -9,18 +11,20 @@
 
 export const colors = {
   // surfaces, darkest → lightest
-  ink: '#0A1929', // app background
-  panel: '#0d1827', // cards, bars
-  panelRaised: '#15233a', // controls on cards, pressed rows
-  line: '#1f3049', // hairlines, borders
+  ink: '#0a0a1a', // app background (--qm-bg-deep)
+  inkMid: '#1a1a3a', // middle of the background gradient (--qm-bg-mid)
+  panel: '#12122a', // cards, bars (--qm-surface-1)
+  panelRaised: '#1f1f42', // controls on cards, pressed rows (--qm-surface-2)
+  line: '#d4af3747', // hairlines, borders: gold at 28% (--qm-cosmic-border)
+  lineSoft: '#d4af3724', // quieter dividers: gold at 14% (--qm-cosmic-border-soft)
   // text
-  text: '#eef3fa',
-  dim: '#a3b2c6',
-  faint: '#6a7c93',
+  text: '#f5f5dc', // cream (--qm-text-primary)
+  dim: '#a0a0b0', // (--qm-text-muted)
+  faint: '#707088', // captions; the website has no third text level, this is muted dimmed a step
   // brand
-  saffron: '#ff9933',
-  gold: '#FFD700',
-  goldSoft: '#FFD7001f',
+  saffron: '#ff9933', // (--qm-accent-saffron)
+  gold: '#d4af37', // (--qm-accent-gold)
+  goldSoft: '#d4af371f',
   // elements
   fire: '#ff6b4a',
   earth: '#4fcf73',
@@ -30,8 +34,19 @@ export const colors = {
   teal: '#2fd4a3',
   violet: '#9486ff',
   danger: '#ff5d5d',
-  onAccent: '#1a1200',
+  onAccent: '#1a1205', // text on gold/saffron (the website's active level tab)
 } as const;
+
+/**
+ * The page background: the website's body gradient (deep → mid at 45% → deep) with a saffron glow
+ * top-left (8%) and a gold glow top-right (6%). Drawn by components/CosmicBackground.
+ */
+export const cosmic = {
+  base: [colors.ink, colors.inkMid, colors.ink] as const,
+  baseStops: [0, 0.45, 1] as const,
+  saffronGlow: ['rgba(255, 153, 51, 0.08)', 'rgba(255, 153, 51, 0)'] as const,
+  goldGlow: ['rgba(212, 175, 55, 0.06)', 'rgba(212, 175, 55, 0)'] as const,
+};
 
 export const fonts = {
   display: 'Fraunces_600SemiBold',

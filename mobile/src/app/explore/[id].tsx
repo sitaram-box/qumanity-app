@@ -43,6 +43,7 @@ import {
 import { ELEMENT_COLORS, ELEMENT_ORDER, GENDER_COLORS, GENDER_LABELS, GENDER_ORDER, isSuppressed, pctLabel, sliceFraction, type Count } from '@/components/statsCharts.logic';
 import { Button, Label } from '@/components/ui';
 import { colors, fonts, radius, space, tint } from '@/theme';
+import { CosmicBackground } from '@/components/CosmicBackground';
 
 export default function ExploreScreen() {
   const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
@@ -83,6 +84,7 @@ export default function ExploreScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <CosmicBackground />
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={20} color={colors.text} />
