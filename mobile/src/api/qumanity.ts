@@ -204,7 +204,7 @@ export interface BoardPost {
   author_profile_picture_url?: string | null;
   mine: boolean;
   content: string;
-  status: 'active' | 'frozen' | 'elevated' | 'removed';
+  status: 'active' | 'freeze' | 'returned_to_author'; // elevated = 'freeze' with elevated_to set
   score: number;
   my_vote: -1 | 0 | 1 | null;
   created_at: string;

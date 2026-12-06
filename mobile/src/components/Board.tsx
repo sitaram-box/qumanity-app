@@ -45,7 +45,7 @@ export function BoardView({ level, currency, onLoaded }: { level: Q.BoardLevel; 
   }
 
   const posts = data.posts
-    .filter((p) => (frozen ? p.status === 'frozen' || p.status === 'elevated' : p.status === 'active'))
+    .filter((p) => (frozen ? p.status === 'freeze' : p.status === 'active'))
     .sort((a, b) => (frozen ? b.score - a.score : 0));
   const canWrite = !frozen && (data.can_post || data.can_pay_post);
 
@@ -158,7 +158,7 @@ function PostCard({ post, onChanged }: { post: Q.BoardPost; onChanged: () => voi
           <Text style={styles.meta} numberOfLines={1}>
             {post.status === 'active'
               ? `Voting ends ${ends.toLocaleDateString([], { day: 'numeric', month: 'short' })}, ${ends.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-              : post.status === 'elevated'
+              : post.elevated_to
                 ? `↑ Elevated to ${post.elevated_to ?? 'next level'}`
                 : `❄ Frozen ${ends.toLocaleDateString([], { day: 'numeric', month: 'short' })}`}
           </Text>
