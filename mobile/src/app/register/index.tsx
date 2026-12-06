@@ -1,25 +1,22 @@
-/** Step 1 · Personal details: name, gender, date & time of birth (12-hour with AM/PM, sent to the
- * website as 24-hour HH:MM; or "don't remember"), mother tongue and an optional private Spiritual
- * path (each chosen from a list), optional contact, 5-character PIN (twice). */
+/**
+ * Step 1 · About you (the website's #screen-private, 2026-12-02 redesign; rebuilt here 2026-12-07,
+ * U5): First and Last name (+ an optional Middle name), Gender as a 3-way control, Date of birth
+ * as Day / Month / Year menus, Time of birth (12-hour, sent as 24-hour HH:MM; or "don't know"),
+ * and an optional private Spiritual path. Places, mother tongue and the PIN come in steps 2 and 3.
+ */
 
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { LANGUAGE_GROUPS } from '@shared';
 import { zodiacPreview } from '@/api/qumanity';
-import { CodeInput } from '@/components/CodeInput';
-import { Button, Chip, ErrorText, Field, Label, Lead, Screen, Steps, Title } from '@/components/ui';
-import { useApp } from '@/state/app';
-import { colors, fonts, space, type } from '@/theme';
-import { PIN_HINT } from '@/components/pin.logic';
-import { RELIGIONS, from24h, to24h, type Religion } from '@/components/registration.logic';
+import { FlowCard, FlowFooter, FlowStepper, FlowTitle, Segmented } from '@/components/RegisterFlow';
+import { RELIGIONS, from24h, fullName, splitName, to24h, type Religion } from '@/components/registration.logic';
 import { SelectField } from '@/components/SelectField';
+import { ErrorText, Field, Screen } from '@/components/ui';
+import { useApp } from '@/state/app';
+import { colors, fonts, space } from '@/theme';
 
-// Mother tongue choices, grouped as before (each shown in its own script where that differs).
-const LANGUAGE_OPTIONS = LANGUAGE_GROUPS.flatMap((g) =>
-  g.languages.map((l) => ({ value: l.name, label: l.native === l.name ? l.name : `${l.native} · ${l.name}`, group: g.label })),
-);
 const RELIGION_OPTIONS = RELIGIONS.map((r) => ({ value: r.value, label: r.label }));
 
 const GENDERS = [
@@ -28,12 +25,32 @@ const GENDERS = [
   { value: 'both', label: 'Third gender' },
 ] as const;
 
-const pad = (s: string) => s.padStart(2, '0');
-const digits = (max: number) => (t: string) => t.replace(/\D/g, '').slice(0, max);
+const pad = (n: number) => String(n).padStart(2, '0');
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAY_OPTIONS = Array.from({ length: 31 }, (_, i) => ({ value: pad(i + 1), label: String(i + 1) }));
+const MONTH_OPTIONS = MONTHS.map((m, i) => ({ value: pad(i + 1), label: m }));
+const THIS_YEAR = new Date().getFullYear();
+const YEAR_OPTIONS = Array.from({ length: THIS_YEAR - 1899 }, (_, i) => ({ value: String(THIS_YEAR - i), label: String(THIS_YEAR - i) }));
+const HOUR_OPTIONS = Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }));
+const MINUTE_OPTIONS = Array.from({ length: 60 }, (_, i) => ({ value: pad(i), label: pad(i) }));
+const PERIODS = [
+  { value: 'AM', label: 'AM' },
+  { value: 'PM', label: 'PM' },
+] as const;
 
-export default function PersonalDetails() {
+/** A real calendar date, not in the future ("2001-02-30" is not). */
+function validDob(y: string, m: string, d: string): boolean {
+  if (!y || !m || !d) return false;
+  const date = new Date(Number(y), Number(m) - 1, Number(d));
+  return date.getMonth() === Number(m) - 1 && date.getDate() === Number(d) && date <= new Date();
+}
+
+export default function AboutYou() {
   const { draft, setDraft } = useApp();
-  const [name, setName] = useState(draft.name);
+  const saved = draft.firstName || draft.lastName ? { first: draft.firstName, last: draft.lastName } : splitName(draft.name);
+  const [first, setFirst] = useState(saved.first);
+  const [last, setLast] = useState(saved.last);
+  const [hasMiddle, setHasMiddle] = useState(!!draft.middleName);
   const [middleName, setMiddleName] = useState(draft.middleName);
   const [gender, setGender] = useState(draft.gender);
   const [day, setDay] = useState(draft.dob.slice(8, 10));
@@ -45,30 +62,25 @@ export default function PersonalDetails() {
   const [period, setPeriod] = useState<'AM' | 'PM' | null>(savedTime.period);
   const [tobUnknown, setTobUnknown] = useState(draft.tobUnknown);
   const [religion, setReligion] = useState<Religion>(draft.religion);
-  const [language, setLanguage] = useState(draft.language);
-  const [email, setEmail] = useState(draft.email);
-  const [phone, setPhone] = useState(draft.phone);
-  const [pin, setPin] = useState(draft.pin);
-  const [pin2, setPin2] = useState(draft.pin);
   const [sign, setSign] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
 
-  const dob = year.length === 4 && month && day ? `${year}-${pad(month)}-${pad(day)}` : '';
+  const dobOk = validDob(year, month, day);
+  const dob = dobOk ? `${year}-${month}-${day}` : '';
   const tob = to24h(hour, minute, period) ?? '';
 
+  // The website's checks (register.js): First and Last name at least 2 letters each.
   const errors: Record<string, string> = {};
-  if (name.trim().length < 2) errors.name = 'Enter your full name.';
+  if (first.trim().length < 2) errors.first = 'Enter your first name.';
+  if (last.trim().length < 2) errors.last = 'Enter your last name.';
   if (!gender) errors.gender = 'Choose one.';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || Number.isNaN(Date.parse(dob)) || dob > new Date().toISOString().slice(0, 10)) errors.dob = 'Enter a valid date of birth.';
-  if (!tobUnknown && !tob) errors.tob = 'Enter the hour (1–12) and minute of birth, and choose AM or PM.';
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errors.email = 'That email does not look right.';
-  if (pin.length !== 5) errors.pin = 'Choose a 5-character PIN.';
-  else if (pin2 !== pin) errors.pin = 'The two PINs do not match.';
+  if (!dobOk) errors.dob = 'Choose a real date of birth.';
+  if (!tobUnknown && !tob) errors.tob = 'Choose the hour, minute and AM or PM, or tick "I don\'t know".';
   const valid = Object.keys(errors).length === 0;
   const show = (k: string) => (touched ? errors[k] : undefined);
 
   useEffect(() => {
-    if (!dob || errors.dob) return setSign(null);
+    if (!dob) return setSign(null);
     let live = true;
     zodiacPreview(dob).then(
       (z) => live && setSign(`${z.sign} · ${z.element} · ${z.age_name} (${z.age_range})`),
@@ -77,99 +89,104 @@ export default function PersonalDetails() {
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dob]);
 
   function next() {
     setTouched(true);
     if (!valid) return;
     setDraft({
-      name: name.trim(), middleName: middleName.trim(), gender, dob, tob: tobUnknown ? '' : tob, tobUnknown, religion,
-      language, email: email.trim(), phone: phone.trim(), pin,
+      name: fullName(first, last),
+      firstName: first.trim(),
+      lastName: last.trim(),
+      middleName: hasMiddle ? middleName.trim() : '',
+      gender,
+      dob,
+      tob: tobUnknown ? '' : tob,
+      tobUnknown,
+      religion,
     });
-    router.push('/register/global');
+    router.push('/register/places');
   }
 
   return (
-    <Screen footer={<Button title="Next · Birth Location" onPress={next} />}>
-      <Steps at={1} of={4} />
-      <Title>Personal details</Title>
-      <Lead>Your date of birth sets your sun sign, which decides your council voting group.</Lead>
+    <Screen footer={<FlowFooter onBack={() => router.back()} onNext={next} />}>
+      <FlowStepper at={1} />
+      <FlowTitle title="Create your account" sub="Your birth details set your Private ID, so enter them exactly." />
 
-      <Field label="Full name" value={name} onChangeText={setName} autoComplete="name" error={show('name')} />
-      <Field label="Middle name (optional)" value={middleName} onChangeText={setMiddleName} autoComplete="name-middle" maxLength={60} />
+      <FlowCard>
+        <Field label="First name" value={first} onChangeText={setFirst} autoComplete="given-name" textContentType="givenName" error={show('first')} />
+        {hasMiddle && (
+          <Field label="Middle name" value={middleName} onChangeText={setMiddleName} autoComplete="name-middle" textContentType="middleName" maxLength={60} />
+        )}
+        <Field label="Last name" value={last} onChangeText={setLast} autoComplete="family-name" textContentType="familyName" error={show('last')} />
+        <Check label="Add a middle name" checked={hasMiddle} onPress={() => setHasMiddle(!hasMiddle)} />
 
-      <Label>Gender</Label>
-      <View style={styles.wrap}>
-        {GENDERS.map((g) => (
-          <Chip key={g.value} label={g.label} selected={gender === g.value} onPress={() => setGender(g.value)} />
-        ))}
-      </View>
-      <ErrorText>{show('gender')}</ErrorText>
+        <Segmented label="Gender" options={GENDERS} value={gender} onChange={setGender} error={show('gender')} />
 
-      <View style={styles.row}>
-        <Field label="Day" value={day} onChangeText={(t) => setDay(digits(2)(t))} keyboardType="number-pad" placeholder="DD" style={styles.small} />
-        <Field label="Month" value={month} onChangeText={(t) => setMonth(digits(2)(t))} keyboardType="number-pad" placeholder="MM" style={styles.small} />
-        <Field label="Year of birth" value={year} onChangeText={(t) => setYear(digits(4)(t))} keyboardType="number-pad" placeholder="YYYY" style={styles.year} />
-      </View>
-      <ErrorText>{show('dob')}</ErrorText>
-      {sign && <Text style={styles.sign}>{sign}</Text>}
-
-      {!tobUnknown && (
-        <>
-          <View style={styles.row}>
-            <Field label="Hour of birth" value={hour} onChangeText={(t) => setHour(digits(2)(t))} keyboardType="number-pad" placeholder="1–12" style={styles.small} />
-            <Field label="Minute" value={minute} onChangeText={(t) => setMinute(digits(2)(t))} keyboardType="number-pad" placeholder="MM" style={styles.small} />
-            <View style={styles.ampm}>
-              {(['AM', 'PM'] as const).map((p) => (
-                <Chip key={p} label={p} selected={period === p} onPress={() => setPeriod(p)} />
-              ))}
-            </View>
+        <View style={styles.row}>
+          <View style={{ flex: 0.8 }}>
+            <SelectField label="Day" value={day} options={DAY_OPTIONS} onChange={setDay} placeholder="Day" compact />
           </View>
-          <ErrorText>{show('tob')}</ErrorText>
-        </>
-      )}
-      <Pressable
-        style={styles.check}
-        onPress={() => setTobUnknown(!tobUnknown)}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: tobUnknown }}
-      >
-        <Ionicons name={tobUnknown ? 'checkbox' : 'square-outline'} size={22} color={colors.gold} />
-        <Text style={styles.checkText}>I don't remember my exact birth time</Text>
-      </Pressable>
+          <View style={{ flex: 1 }}>
+            <SelectField label="Month" value={month} options={MONTH_OPTIONS} onChange={setMonth} placeholder="Month" compact />
+          </View>
+          <View style={{ flex: 1.1 }}>
+            <SelectField label="Year" value={year} options={YEAR_OPTIONS} onChange={setYear} placeholder="Year" searchable compact />
+          </View>
+        </View>
+        <ErrorText>{show('dob')}</ErrorText>
+        {sign && <Text style={styles.sign}>{sign}</Text>}
 
-      <SelectField label="Mother tongue" value={language} options={LANGUAGE_OPTIONS} onChange={setLanguage} placeholder="Choose your mother tongue" searchable />
+        {!tobUnknown && (
+          <>
+            <View style={styles.row}>
+              <View style={{ flex: 1 }}>
+                <SelectField label="Hour" value={hour} options={HOUR_OPTIONS} onChange={setHour} placeholder="Hour" compact />
+              </View>
+              <View style={{ flex: 1 }}>
+                <SelectField label="Minute" value={minute} options={MINUTE_OPTIONS} onChange={setMinute} placeholder="Min" compact />
+              </View>
+              <View style={{ flex: 1.1 }}>
+                <Segmented label="AM / PM" options={PERIODS} value={period ?? ''} onChange={setPeriod} />
+              </View>
+            </View>
+            <ErrorText>{show('tob')}</ErrorText>
+          </>
+        )}
+        <Check label="I don't know my exact birth time" checked={tobUnknown} onPress={() => setTobUnknown(!tobUnknown)} />
 
-      <SelectField
-        label="🕉️ Spiritual path (optional — kept private)"
-        value={religion}
-        options={RELIGION_OPTIONS}
-        onChange={(v) => setReligion(v as Religion)}
-        placeholder="Not answered"
-        clearLabel="Not answered"
-      />
-
-      <Field label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-      <Field label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" error={show('email')} />
-
-      <Label>Choose a 5-character PIN</Label>
-      <Text style={type.small}>{PIN_HINT}</Text>
-      <CodeInput length={5} secure value={pin} onChange={setPin} autoFocus={false} accessibilityLabel="New PIN" />
-      <Label>Type the PIN again</Label>
-      <CodeInput length={5} secure value={pin2} onChange={setPin2} autoFocus={false} accessibilityLabel="Confirm PIN" />
-      <ErrorText>{show('pin')}</ErrorText>
+        <SelectField
+          label="Spiritual path (optional)"
+          value={religion}
+          options={RELIGION_OPTIONS}
+          onChange={(v) => setReligion(v as Religion)}
+          placeholder="Prefer not to answer now"
+          clearLabel="Prefer not to answer now"
+        />
+        <View style={styles.note}>
+          <Ionicons name="lock-closed-outline" size={13} color={colors.dim} />
+          <Text style={styles.noteText}>Private to you. Once saved, it can only be changed through an Admin request.</Text>
+        </View>
+      </FlowCard>
     </Screen>
   );
 }
 
+/** .qm-check: a tick box with its label. */
+function Check({ label, checked, onPress }: { label: string; checked: boolean; onPress: () => void }) {
+  return (
+    <Pressable style={styles.check} onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked }}>
+      <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={21} color={colors.gold} />
+      <Text style={styles.checkText}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: space.sm },
-  row: { flexDirection: 'row', gap: space.md },
-  small: { width: 76, textAlign: 'center' },
-  year: { width: 110, textAlign: 'center' },
-  ampm: { flexDirection: 'row', alignSelf: 'flex-end', marginBottom: space.md },
+  row: { flexDirection: 'row', gap: space.sm },
   check: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.lg },
-  checkText: { color: colors.text, fontFamily: fonts.body, flex: 1 },
-  sign: { color: colors.gold, fontFamily: fonts.medium, marginBottom: space.lg },
+  checkText: { color: colors.text, fontFamily: fonts.body, fontSize: 14.5, flex: 1 },
+  sign: { color: colors.gold, fontFamily: fonts.medium, marginBottom: space.md },
+  note: { flexDirection: 'row', gap: 6, marginTop: -6, marginBottom: space.md },
+  noteText: { flex: 1, color: colors.dim, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17 },
 });

@@ -1,12 +1,13 @@
 /**
  * Drill-down place picker on the website's location data (api/locations.ts).
- * Each country shows its own tier names; hidden tiers are passed through.
+ * Each country shows its own tier names; hidden tiers are passed through. When a language is set
+ * (setPlaceLanguage, registration), each place also shows its native name and search matches it.
  */
 
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { autoDescend, childrenOf, excludeSubcontinent, isComplete, type Place } from '@/api/locations';
+import { autoDescend, childrenOf, excludeSubcontinent, isComplete, placeLabel, type Place } from '@/api/locations';
 import { colors, fonts, radius, space } from '@/theme';
 import { ErrorText } from './ui';
 
@@ -62,7 +63,7 @@ export function LocationPicker({
   const tierName = (options?.[0]?.label ?? options?.[0]?.tier ?? 'place').toLowerCase();
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return !options ? [] : q ? options.filter((o) => o.name.toLowerCase().includes(q)) : options;
+    return !options ? [] : q ? options.filter((o) => o.name.toLowerCase().includes(q) || !!o.nameLocal?.toLowerCase().includes(q)) : options;
   }, [options, search]);
   const shown = path.filter((p) => p.label !== null);
 
@@ -89,7 +90,7 @@ export function LocationPicker({
       {done ? (
         <View style={styles.done}>
           <Ionicons name="checkmark-circle" size={22} color={colors.earth} />
-          <Text style={styles.doneText}>{leaf!.name}</Text>
+          <Text style={styles.doneText}>{placeLabel(leaf!)}</Text>
         </View>
       ) : (
         <>
@@ -120,7 +121,10 @@ export function LocationPicker({
                   onPress={() => onChange([...path, item])}
                   style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.panelRaised }]}
                 >
-                  <Text style={styles.rowText}>{item.name}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.rowText}>{item.name}</Text>
+                    {item.nameLocal ? <Text style={styles.rowLocal}>{item.nameLocal}</Text> : null}
+                  </View>
                   <Ionicons name="chevron-forward" size={18} color={colors.faint} />
                 </Pressable>
               )}
@@ -171,7 +175,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,
   },
-  rowText: { color: colors.text, fontFamily: fonts.body, fontSize: 16, flex: 1 },
+  rowText: { color: colors.text, fontFamily: fonts.body, fontSize: 16 },
+  rowLocal: { color: colors.dim, fontFamily: fonts.body, fontSize: 14, marginTop: 2 },
   empty: { color: colors.dim, fontFamily: fonts.body, textAlign: 'center', marginTop: space.xl },
   done: {
     flexDirection: 'row',
@@ -183,5 +188,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.earth,
   },
-  doneText: { color: colors.text, fontFamily: fonts.medium, fontSize: 16 },
+  doneText: { flex: 1, color: colors.text, fontFamily: fonts.medium, fontSize: 16 },
 });

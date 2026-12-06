@@ -26,6 +26,7 @@ export function SelectField({
   placeholder = 'Choose',
   searchable = false,
   clearLabel,
+  compact = false,
 }: {
   label: string;
   value: string;
@@ -35,6 +36,8 @@ export function SelectField({
   searchable?: boolean;
   /** Adds a first row that clears the choice (e.g. "Prefer not to answer" for an optional field). */
   clearLabel?: string;
+  /** Narrow boxes side by side (registration's Day / Month / Year): less padding, smaller arrow. */
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -56,14 +59,14 @@ export function SelectField({
       <Label>{label}</Label>
       <Pressable
         onPress={() => setOpen(true)}
-        style={styles.field}
+        style={[styles.field, compact && styles.fieldCompact]}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${current?.label ?? 'not chosen'}. Tap to choose.`}
       >
         <Text style={[styles.value, !current && { color: colors.faint }]} numberOfLines={1}>
           {current?.label ?? placeholder}
         </Text>
-        <Ionicons name="chevron-down" size={18} color={colors.dim} />
+        <Ionicons name="chevron-down" size={compact ? 14 : 18} color={colors.dim} />
       </Pressable>
 
       <BottomSheet visible={open} onClose={() => setOpen(false)} style={styles.sheet}>
@@ -127,6 +130,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.sm,
   },
+  fieldCompact: { paddingHorizontal: 10, gap: 4 },
   value: { flex: 1, color: colors.text, fontFamily: fonts.body, fontSize: 15.5 },
   sheet: { maxHeight: '80%', padding: space.lg, paddingBottom: space.xl, gap: space.sm },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

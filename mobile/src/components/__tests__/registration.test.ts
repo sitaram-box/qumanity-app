@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { birthTimeFields, from24h, religionFields, religionLabel, RELIGIONS, to24h } from '../registration.logic';
+import { birthTimeFields, from24h, fullName, languageCode, religionFields, religionLabel, RELIGIONS, splitName, to24h } from '../registration.logic';
 
 // A copy of the website's RELIGION_BELIEF_VALUES (Qumanity_DPG/app.py) — the only values its
 // /api/auth/register accepts for religion_belief (anything else is a 400).
@@ -69,5 +69,25 @@ describe('Time of birth: 12-hour form → the website’s 24-hour HH:MM', () => 
       const f = from24h(t);
       expect(to24h(f.hour, f.minute, f.period)).toBe(t);
     }
+  });
+});
+
+describe('languageCode', () => {
+  it('maps a language name to the website code', () => {
+    expect(languageCode('Tamil')).toBe('ta');
+    expect(languageCode('English')).toBe('en');
+  });
+  it('is null for an unknown name', () => {
+    expect(languageCode('Klingon')).toBeNull();
+  });
+});
+
+describe('fullName / splitName', () => {
+  it('joins First and Last as the website does', () => {
+    expect(fullName(' Ravi ', ' Kumar ')).toBe('Ravi Kumar');
+  });
+  it('splits a saved name back, the rest being the last name', () => {
+    expect(splitName('Ravi Kumar Sharma')).toEqual({ first: 'Ravi', last: 'Kumar Sharma' });
+    expect(splitName('')).toEqual({ first: '', last: '' });
   });
 });

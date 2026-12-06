@@ -14,7 +14,11 @@ import type { Religion } from '@/components/registration.logic';
 export type Stage = 'loading' | 'signedOut' | 'ready';
 
 export interface Draft {
+  /** Sent as `name` (first + " " + last, as the website's register.js does). */
   name: string;
+  /** The website's First / Last name boxes (2026-12-07, U5), kept to refill the form on Back. */
+  firstName: string;
+  lastName: string;
   /** Optional; the website uses it for family naming (2026-10-20). */
   middleName: string;
   /** 12-digit Public ID of the referrer (pre-filled with this phone's remembered member). */
@@ -40,6 +44,8 @@ export interface Draft {
 
 export const emptyDraft: Draft = {
   name: '',
+  firstName: '',
+  lastName: '',
   middleName: '',
   referredBy: '',
   gender: '',

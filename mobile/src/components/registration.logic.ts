@@ -57,3 +57,30 @@ export function from24h(tob: string): { hour: string; minute: string; period: 'A
   const h = Number(m[1]);
   return { hour: String(h % 12 === 0 ? 12 : h % 12), minute: m[2], period: h < 12 ? 'AM' : 'PM' };
 }
+
+/**
+ * Website language codes by language name (Qumanity_DPG static/data/languages.json, copied
+ * 2026-12-07). Registration asks for place names in the mother tongue with ?lang=<code>; the
+ * website only answers for English and its 12 interface languages, and ignores any other code.
+ */
+const LANGUAGE_CODES: Record<string, string> = {
+  English: 'en', Hindi: 'hi', Urdu: 'ur', Bengali: 'bn', Marathi: 'mr', Telugu: 'te', Tamil: 'ta',
+  Gujarati: 'gu', Kannada: 'kn', Odia: 'or', Malayalam: 'ml', Punjabi: 'pa', Assamese: 'as',
+  Pashto: 'ps', Sindhi: 'sd', Saraiki: 'skr', Nepali: 'ne', Burmese: 'my', Sinhala: 'si',
+  Dari: 'prs', Balochi: 'bal', Dzongkha: 'dz', Dhivehi: 'dv',
+};
+
+/** The website code of a language name ("Tamil" → "ta"), or null. */
+export const languageCode = (name: string): string | null => LANGUAGE_CODES[name] ?? null;
+
+/**
+ * The website's full name from its First / Last name boxes (register.js: first + " " + last);
+ * the middle name is sent on its own (middle_name).
+ */
+export const fullName = (first: string, last: string): string => `${first.trim()} ${last.trim()}`.trim();
+
+/** A saved full name back into First / Last (everything after the first word is the last name). */
+export function splitName(name: string): { first: string; last: string } {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return { first: parts[0] ?? '', last: parts.slice(1).join(' ') };
+}

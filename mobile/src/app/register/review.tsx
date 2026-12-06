@@ -1,5 +1,7 @@
 /**
- * Step 4 · Review, create the account, then show the
+ * Step 4 · Review (the website's #screen-review, 2026-12-02 redesign; restyled here 2026-12-07,
+ * U5: four cards -- You, Places, Sign-in, Language and path -- each with Edit back to its step),
+ * create the account, then show the
  * 9-digit Private ID once ("I have saved my Private ID → Dashboard").
  * A member can also register someone else here (e.g. a person without a smartphone): with
  * "I'm registering someone else" on, their own Private ID + PIN make them the referrer, and
@@ -11,8 +13,8 @@
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
-import { toStruct } from "@/api/locations";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { placeLabel, toStruct, type Place } from "@/api/locations";
 import { register, type RegisterResult } from "@/api/qumanity";
 import { CodeInput } from "@/components/CodeInput";
 import {
@@ -22,13 +24,14 @@ import {
   Label,
   Lead,
   Screen,
-  Steps,
   Title,
 } from "@/components/ui";
-import { rememberedId, rememberedPublicId } from "@/lib/remembered";
+import { FlowFooter, FlowStepper, FlowTitle, rf } from "@/components/RegisterFlow";
+import { rememberedId } from "@/lib/remembered";
 import { useApp } from "@/state/app";
 import { birthTimeFields, from24h, religionFields, religionLabel } from "@/components/registration.logic";
 import { formatPublicId, parsePublicId, publicIdDigits } from "@/components/publicId.logic";
+import { LANGUAGE_GROUPS } from "@shared";
 import { stashWelcomeCode } from "@/lib/welcomeCode";
 import { colors, fonts, radius, space } from "@/theme";
 
@@ -66,16 +69,8 @@ export default function Review() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // "Referred By": pre-filled with the Public ID of the member last signed in on this phone
-  // (clearable). Only used when NOT registering someone else — then the helper is the referrer.
-  useEffect(() => {
-    if (draft.referredBy) return;
-    rememberedPublicId().then(
-      (code) => code && setDraft({ referredBy: code }),
-      () => undefined,
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // "Referred By" is entered (and pre-filled) on step 3, Sign-in. Only used when NOT registering
+  // someone else — then the helper is the referrer.
   const referredDigits = publicIdDigits(draft.referredBy);
 
   async function create() {
@@ -221,68 +216,91 @@ export default function Review() {
     );
   }
 
-  const rows: [string, string][] = [
-    ["Name", draft.name],
-    ...(draft.middleName
-      ? ([["Middle name", draft.middleName]] as [string, string][])
-      : []),
-    ["Gender", GENDER[draft.gender]],
-    ["Born", draft.tobUnknown ? `${draft.dob} (birth time not known)` : `${draft.dob} at ${twelveHour(draft.tob)}`],
-    ...(draft.religion
-      ? ([["Spiritual path", `${religionLabel(draft.religion)} (private)`]] as [string, string][])
-      : []),
-    ["Mother tongue", draft.language],
-    [
-      // 2026-11-08 (Phase 2): "Global account"/"Public account" were never the right words
-      // here -- these are Birth Location and Present Location, which together with the
-      // backend's own account_access_type() decide Global vs Public, not the other way round.
-      // The value shown is always exactly what was picked (never a fabricated Village/Tehsil/
-      // District for a Global registrant, since draft.present simply has no such entries then).
-      "Birth Location",
-      draft.birth
-        .filter((p) => p.label !== null)
-        .map((p) => p.name)
-        .join(" › "),
-    ],
-    [
-      "Present Location",
-      draft.present
-        .filter((p) => p.label !== null)
-        .map((p) => p.name)
-        .join(" › "),
-    ],
+  const path = (places: Place[]) => {
+    // Every shown tier (no continent), the last one with its native name when there is one.
+    const shown = places.filter((p) => p.label !== null && p.tier !== "continent");
+    return shown.map((p, i) => (i === shown.length - 1 ? placeLabel(p) : p.name)).join(" › ");
+  };
+  const native = LANGUAGE_GROUPS.flatMap((g) => g.languages).find((l) => l.name === draft.language)?.native;
+  const tongue = native && native !== draft.language ? `${native} · ${draft.language}` : draft.language;
+
+  const cards: { title: string; step: "/register" | "/register/places" | "/register/signin"; rows: [string, string][] }[] = [
+    {
+      title: "You",
+      step: "/register",
+      rows: [
+        ["Name", draft.name],
+        ...(draft.middleName ? ([["Middle name", draft.middleName]] as [string, string][]) : []),
+        ["Gender", GENDER[draft.gender]],
+        ["Born", draft.tobUnknown ? `${draft.dob} (birth time not known)` : `${draft.dob} at ${twelveHour(draft.tob)}`],
+      ],
+    },
+    {
+      // 2026-11-08 (Phase 2): Birth Location and Present Location, which together with the
+      // backend's own account_access_type() decide Global vs Public -- never fabricated tiers.
+      title: "Places",
+      step: "/register/places",
+      rows: [
+        ["Born in", path(draft.birth)],
+        ["Live in", path(draft.present)],
+      ],
+    },
+    {
+      title: "Sign-in",
+      step: "/register/signin",
+      rows: [
+        ["PIN", "•••••"],
+        ...(draft.email ? ([["Email", draft.email]] as [string, string][]) : []),
+        ...(draft.phone ? ([["Phone", draft.phone]] as [string, string][]) : []),
+        ["Referred by", helping ? "You (registering them)" : referredDigits ? formatPublicId(referredDigits) : "Nobody"],
+      ],
+    },
+    {
+      title: "Language and path",
+      step: "/register/places",
+      rows: [
+        ["Mother tongue", tongue],
+        ["Spiritual path", draft.religion ? `${religionLabel(draft.religion)} (private)` : "Not answered"],
+      ],
+    },
   ];
 
   return (
     <Screen
       footer={
-        <Button
-          title={helping ? "Create their account" : "Create my account"}
-          onPress={create}
+        <FlowFooter
+          onBack={() => router.back()}
+          onNext={create}
+          nextTitle={helping ? "Create their account" : "Create my account"}
           busy={busy}
-          disabled={
-            !helperReady ||
-            (!helping &&
-              referredDigits.length > 0 &&
-              referredDigits.length !== 12)
-          }
+          disabled={!helperReady || (!helping && referredDigits.length > 0 && !parsePublicId(referredDigits))}
         />
       }
     >
-      <Steps at={4} of={4} />
-      <Title>Review</Title>
-      <View style={styles.card}>
-        {rows.map(([k, v]) => (
-          <View key={k} style={{ paddingVertical: 4 }}>
-            <Text style={styles.k}>{k}</Text>
-            <Text style={styles.v}>{v}</Text>
+      <FlowStepper at={4} />
+      <FlowTitle title="Check and create" sub="Tap Edit to change anything." />
+
+      {cards.map((c) => (
+        <View key={c.title} style={styles.card}>
+          <View style={styles.cardHead}>
+            <Text style={styles.cardTitle}>{c.title}</Text>
+            {/* dismissTo: back to that step's screen already in the stack, not a second copy. */}
+            <Pressable onPress={() => router.dismissTo(c.step)} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Edit ${c.title}`}>
+              <Text style={styles.edit}>Edit</Text>
+            </Pressable>
           </View>
-        ))}
-      </View>
+          {c.rows.map(([k, v]) => (
+            <View key={k} style={styles.rowKV}>
+              <Text style={styles.k}>{k}</Text>
+              <Text style={styles.v}>{v}</Text>
+            </View>
+          ))}
+        </View>
+      ))}
 
       <View style={styles.toggle}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.v}>I'm registering someone else</Text>
+          <Text style={styles.v}>I&apos;m registering someone else</Text>
           <Text style={styles.hint}>
             For a person without a smartphone. You become their referrer.
           </Text>
@@ -305,7 +323,7 @@ export default function Review() {
             keyboardType="number-pad"
             placeholder="123 456 789"
           />
-          <Label>Your PIN — confirms it's you</Label>
+          <Label>Your PIN — confirms it&apos;s you</Label>
           <CodeInput
             length={5}
             secure
@@ -320,39 +338,25 @@ export default function Review() {
         </View>
       )}
 
-      {!helping && (
-        <View style={styles.card}>
-          <Field
-            label="Referred By: their Public ID (on their Q-Card), optional"
-            value={formatPublicId(referredDigits)}
-            onChangeText={(t) => setDraft({ referredBy: publicIdDigits(t) })}
-            keyboardType="number-pad"
-            placeholder="1234 5678 9012"
-            error={
-              referredDigits.length > 0 && !parsePublicId(referredDigits)
-                ? "A Public ID has 12 digits (or leave it empty)."
-                : undefined
-            }
-          />
-          <Text style={styles.hint}>
-            The member who told you about Qumanity. They receive a small
-            share of the registration Qoin. Leave it empty if nobody did.
-          </Text>
-        </View>
-      )}
-
       <ErrorText>{error}</ErrorText>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  // .qm-rv-card: the flow card, with its title and an Edit link on one line
   card: {
-    backgroundColor: colors.panel,
-    borderRadius: radius.lg,
+    backgroundColor: rf.panel,
+    borderWidth: 1,
+    borderColor: rf.line,
+    borderRadius: 14,
     padding: space.lg,
-    marginBottom: space.lg,
+    marginBottom: space.md,
   },
+  cardHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
+  cardTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 15.5 },
+  edit: { color: colors.gold, fontFamily: fonts.medium, fontSize: 14 },
+  rowKV: { paddingVertical: 4 },
   k: {
     color: colors.dim,
     fontFamily: fonts.medium,

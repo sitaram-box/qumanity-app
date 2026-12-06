@@ -7,6 +7,11 @@
  *   /api/india-villages/<id>      villages of a tehsil (or of a district without tehsils)
  * Tiers a country does not have (label null, e.g. Nepal's single zone) are
  * passed through automatically.
+ *
+ * Native names (2026-12-07, U5): after setPlaceLanguage('hi') every request carries ?lang=hi and
+ * the website adds `name_local` (the place's name in that language) where it has one
+ * (location_i18n_core.localize; English or no language = no name_local). It is kept on the Place
+ * for display only and never put in `node`, so the registration payload is unchanged.
  */
 
 import { api } from './client';
@@ -19,6 +24,8 @@ export interface Place {
   tier: Tier;
   id: string;
   name: string;
+  /** The place's name in the language set by setPlaceLanguage(), when the website has one. Display only. */
+  nameLocal?: string;
   /** Local name of this tier, e.g. "Ward" in Nepal; null = hidden tier. */
   label: string | null;
   /** The node as the website sent it (nested lists removed) — goes into the registration payload. */
@@ -42,25 +49,54 @@ interface Districts {
   states: Record<string, { districts: { id: string; name: string; direct_villages?: number; tehsils: { id: string; name: string }[] }[] }>;
 }
 
-let world: Promise<WorldData> | null = null;
-let sub: Promise<{ countries: SubCountry[] }> | null = null;
-let districts: Promise<Districts> | null = null;
+/** The language native names are asked for ('' = English only, no name_local). */
+let lang = '';
+/** One cache per language: the same file in another language is a different answer. */
+const cache = new Map<string, Promise<unknown>>();
 
-const loadWorld = () => (world ??= api<WorldData>('/api/world-data', { timeoutMs: 60_000 }));
-const loadSub = () => (sub ??= api<{ countries: SubCountry[] }>('/api/subcontinent', { timeoutMs: 60_000 }));
-const loadDistricts = () => (districts ??= api<Districts>('/api/subcontinent/districts', { timeoutMs: 90_000 }));
+/**
+ * Ask the website for place names in this language too (a website language code, e.g. 'hi'),
+ * or pass null for English only. Registration sets it from the mother tongue.
+ */
+export function setPlaceLanguage(code: string | null) {
+  lang = code && code !== 'en' ? code : '';
+}
+
+/** `path` with ?lang= when a language is set. */
+export const withLang = (path: string) => (lang ? `${path}${path.includes('?') ? '&' : '?'}lang=${encodeURIComponent(lang)}` : path);
+
+function cached<T>(path: string, timeoutMs: number): Promise<T> {
+  const key = `${lang}|${path}`;
+  let p = cache.get(key) as Promise<T> | undefined;
+  if (!p) {
+    p = api<T>(withLang(path), { timeoutMs });
+    // A failed load is not kept, so the next try fetches again.
+    p.catch(() => cache.delete(key));
+    cache.set(key, p);
+  }
+  return p;
+}
+
+const loadWorld = () => cached<WorldData>('/api/world-data', 60_000);
+const loadSub = () => cached<{ countries: SubCountry[] }>('/api/subcontinent', 60_000);
+const loadDistricts = () => cached<Districts>('/api/subcontinent/districts', 90_000);
 
 export const SUBCONTINENT_IDS = ['O_AS_IND', 'O_AS_NPL', 'O_AS_BTN', 'O_AS_BGD', 'O_AS_MMR', 'O_AS_LKA', 'O_AS_PAK', 'O_AS_BLC', 'O_AS_AFG', 'O_AS_MDV'];
 
+/** The node as sent, without nested lists and without name_local (display only, never sent back). */
 function strip(n: Record<string, unknown>): PlaceNode {
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(n)) if (!Array.isArray(v) && (typeof v !== 'object' || v === null)) out[k] = v;
+  for (const [k, v] of Object.entries(n)) if (k !== 'name_local' && !Array.isArray(v) && (typeof v !== 'object' || v === null)) out[k] = v;
   return out as PlaceNode;
 }
 
 function place(tier: Tier, n: Record<string, unknown>, label: string | null, countryCode?: string): Place {
-  return { tier, id: String(n.id), name: String(n.name), label, node: strip(n), countryCode };
+  const local = typeof n.name_local === 'string' && n.name_local && n.name_local !== n.name ? n.name_local : undefined;
+  return { tier, id: String(n.id), name: String(n.name), ...(local ? { nameLocal: local } : {}), label, node: strip(n), countryCode };
 }
+
+/** "Tamil Nadu · தமிழ்நாடு" when there is a native name, else the English name. */
+export const placeLabel = (p: Pick<Place, 'name' | 'nameLocal'>) => (p.nameLocal ? `${p.name} · ${p.nameLocal}` : p.name);
 
 async function subCountry(code: string | undefined): Promise<SubCountry | undefined> {
   return (await loadSub()).countries.find((c) => c.code === code);
@@ -144,7 +180,7 @@ export async function childrenOf(parent: Place | null, onlySubcontinent = false)
 }
 
 async function villages(parentId: string, label: string, cc?: string): Promise<Place[]> {
-  const r = await api<{ villages: { id: string; name: string }[] }>(`/api/india-villages/${encodeURIComponent(parentId)}`, { timeoutMs: 30_000 });
+  const r = await api<{ villages: { id: string; name: string; name_local?: string }[] }>(withLang(`/api/india-villages/${encodeURIComponent(parentId)}`), { timeoutMs: 30_000 });
   return r.villages.map((v) => place('village', v, label, cc));
 }
 
