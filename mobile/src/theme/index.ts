@@ -48,6 +48,22 @@ export const cosmic = {
   goldGlow: ['rgba(212, 175, 55, 0.06)', 'rgba(212, 175, 55, 0)'] as const,
 };
 
+/**
+ * The dashboard's chrome, from the website's static/css/dashboard.css (copied 2026-12-07):
+ *   nav*   — .qm-bottom-nav (bar, border-top, button text, the active button's gold tint)
+ *   strip* — .qm-location-tabs-row (the #2A3441 bar the level tabs sit in, and their text)
+ *   activeGradient — the active level tab's 135° saffron → gold fill (text on it: colors.onAccent)
+ */
+export const chrome = {
+  navBg: colors.ink, // var(--qm-navy), which cosmic.css sets to --qm-bg-deep
+  navBorder: 'rgba(255, 255, 255, 0.08)',
+  navText: 'rgba(255, 255, 255, 0.65)',
+  navActiveBg: 'rgba(255, 210, 74, 0.16)',
+  strip: '#2A3441',
+  stripText: 'rgba(255, 255, 255, 0.68)',
+  activeGradient: ['#ff8a1f', '#ffd24a'] as const,
+} as const;
+
 export const fonts = {
   display: 'Fraunces_600SemiBold',
   displayBold: 'Fraunces_700Bold',

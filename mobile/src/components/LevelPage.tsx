@@ -7,13 +7,14 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as Q from '@/api/qumanity';
 import { useApp } from '@/state/app';
-import { colors, fonts, radius, space, tint } from '@/theme';
+import { chrome, colors, fonts, radius, space, tint } from '@/theme';
 import { reportSeen } from '@/lib/checklist';
 import { BoardView } from './Board';
 import { seenTasksForBoard } from './checklist.logic';
@@ -77,22 +78,32 @@ export function LevelPage({ accent, levels }: { title?: string; note?: string; a
   return (
     <View style={styles.page}>
       <CosmicBackground />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabs} contentContainerStyle={styles.tabsInner}>
-        {available.map((l) => {
-          const on = l === level;
-          return (
-            <Pressable
-              key={l}
-              onPress={() => setLevel(l)}
-              style={[styles.tab, on && { backgroundColor: accent, borderColor: accent }]}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-            >
-              <Text style={[styles.tabText, on && styles.tabTextOn]}>{LABEL[l]}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      {/* The website's level tabs (.qm-location-tabs-row, 2026-12-07 U3): a rounded #2A3441 bar,
+          the active tab filled with the saffron → gold gradient, the same on every timeline. The
+          band's bottom hairline separates the tabs from the place card and board below. */}
+      <View style={styles.tabsBand}>
+        <View style={styles.strip}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stripInner}>
+            {available.map((l) => {
+              const on = l === level;
+              return (
+                <Pressable
+                  key={l}
+                  onPress={() => setLevel(l)}
+                  style={({ pressed }) => [styles.tab, on && styles.tabOn, pressed && !on && styles.tabPressed]}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                >
+                  {on ? (
+                    <LinearGradient colors={chrome.activeGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.tabFill} />
+                  ) : null}
+                  <Text style={[styles.tabText, on && styles.tabTextOn]}>{LABEL[l]}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+      </View>
 
       <View style={styles.placeCard}>
         <View style={styles.placeTop}>
@@ -221,10 +232,32 @@ function Action({ icon, label, onPress, wide }: { icon: React.ComponentProps<typ
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.ink },
-  tabs: { flexGrow: 0, paddingTop: space.sm },
-  tabsInner: { gap: 6, paddingHorizontal: space.lg },
-  tab: { height: 30, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.panel, justifyContent: 'center' },
-  tabText: { color: colors.dim, fontFamily: fonts.medium, fontSize: 12.5 },
+  tabsBand: {
+    paddingHorizontal: space.lg,
+    paddingTop: space.sm,
+    paddingBottom: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+  },
+  // .qm-location-tabs-row: #2A3441, 12 radius, 5 padding, 4 gap, shadow 0 4px 14px rgba(10,25,41,.25)
+  strip: {
+    backgroundColor: chrome.strip,
+    borderRadius: 12,
+    padding: 5,
+    shadowColor: '#0a1929',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 7,
+    elevation: 4,
+  },
+  stripInner: { gap: 4 },
+  // .qm-panel-tab inside it: 11 x 10 padding, 8 radius, white 68% text at 600 (0.82rem)
+  tab: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 8, justifyContent: 'center' },
+  tabPressed: { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+  // .is-active: shadow 0 3px 10px rgba(255,153,51,.35)
+  tabOn: { shadowColor: colors.saffron, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 5 },
+  tabFill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 8 },
+  tabText: { color: chrome.stripText, fontFamily: fonts.medium, fontSize: 13 },
   tabTextOn: { color: colors.onAccent, fontFamily: fonts.bold },
   placeCard: {
     marginHorizontal: space.lg,

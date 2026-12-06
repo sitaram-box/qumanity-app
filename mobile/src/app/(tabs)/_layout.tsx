@@ -8,7 +8,7 @@ import { nextOnboardingStep } from '@/components/onboarding.logic';
 import { refreshChecklist } from '@/lib/checklist';
 import { hasWelcomeCode } from '@/lib/welcomeCode';
 import { useApp } from '@/state/app';
-import { colors, fonts, timelineColors } from '@/theme';
+import { chrome, colors, fonts } from '@/theme';
 
 type Icon = ComponentProps<typeof Ionicons>['name'];
 
@@ -23,12 +23,14 @@ export const unstable_settings = { initialRouteName: 'home' };
  * the one tab that isn't a timeline -- it reads across all of them
  * (chat_core.list_my_conversations()) rather than belonging to just one -- and stays the tab the
  * app opens on (initialRouteName above). */
-const TABS: { name: string; title: string; icon: Icon; color: string }[] = [
-  { name: 'global', title: 'Global', icon: 'earth', color: timelineColors.global },
-  { name: 'public', title: 'Public', icon: 'people', color: timelineColors.public },
-  { name: 'home', title: 'Home', icon: 'chatbubbles', color: colors.gold },
-  { name: 'personal', title: 'Personal', icon: 'heart', color: timelineColors.personal },
-  { name: 'private', title: 'Private', icon: 'lock-closed', color: timelineColors.private },
+// Line-style icons (2026-12-07, U3), the same on every tab: the active one is marked by the
+// website's gold tint and gold text (.qm-bottom-nav-btn.is-active), not by a per-timeline colour.
+const TABS: { name: string; title: string; icon: Icon }[] = [
+  { name: 'global', title: 'Global', icon: 'earth-outline' },
+  { name: 'public', title: 'Public', icon: 'people-outline' },
+  { name: 'home', title: 'Home', icon: 'chatbubbles-outline' },
+  { name: 'personal', title: 'Personal', icon: 'heart-outline' },
+  { name: 'private', title: 'Private', icon: 'lock-closed-outline' },
 ];
 
 export default function TabsLayout() {
@@ -77,10 +79,24 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: true,
         header: () => <DashboardHeader />,
-        tabBarStyle: { backgroundColor: colors.panel, borderTopColor: colors.line, height: 56, paddingTop: 4 },
-        tabBarItemStyle: { paddingVertical: 2 },
-        tabBarInactiveTintColor: colors.faint,
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 10.5, marginTop: -2 },
+        // The website's .qm-bottom-nav: deep navy bar, a faint white top border and an upward shadow.
+        tabBarStyle: {
+          backgroundColor: chrome.navBg,
+          borderTopColor: chrome.navBorder,
+          height: 56,
+          paddingTop: 4,
+          shadowColor: '#0a1929',
+          shadowOffset: { width: 0, height: -6 },
+          shadowOpacity: 0.3,
+          shadowRadius: 10,
+        },
+        // The active tab's gold tint as a rounded tile: the library paints the tint square on the
+        // inner button, so the item clips it (overflow) to its own rounded corners.
+        tabBarItemStyle: { marginHorizontal: 4, marginBottom: 6, paddingVertical: 0, borderRadius: 12, overflow: 'hidden' },
+        tabBarActiveBackgroundColor: chrome.navActiveBg,
+        tabBarActiveTintColor: colors.gold,
+        tabBarInactiveTintColor: chrome.navText,
+        tabBarLabelStyle: { fontFamily: fonts.bold, fontSize: 10.5, letterSpacing: 0.2, marginTop: -2 },
         sceneStyle: { backgroundColor: colors.ink },
       }}
     >
@@ -90,8 +106,7 @@ export default function TabsLayout() {
           name={t.name}
           options={{
             title: t.title,
-            tabBarActiveTintColor: t.color,
-            tabBarIcon: ({ color }) => <Ionicons name={t.icon} color={color as string} size={21} />,
+            tabBarIcon: ({ color }) => <Ionicons name={t.icon} color={color as string} size={20} />,
           }}
         />
       ))}
