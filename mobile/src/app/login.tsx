@@ -10,7 +10,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CodeInput } from '@/components/CodeInput';
-import { Button, ErrorText, Label, Lead, Logo, Screen, Title } from '@/components/ui';
+import { Button, ErrorText, Label, Lead, Lockup, Screen, Title } from '@/components/ui';
 import { rememberedId, setRememberedId } from '@/lib/remembered';
 import { useApp } from '@/state/app';
 import { colors, fonts, radius, space } from '@/theme';
@@ -55,7 +55,7 @@ export default function Login() {
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} style={styles.back}>
           <Ionicons name="chevron-back" size={20} color={colors.text} />
         </Pressable>
-        <Logo size={44} />
+        <Lockup height={44} />
       </View>
       <Title>Welcome back</Title>
       <Lead>Sign in with your 9-digit Private ID and 5-character PIN — the same as on the website.</Lead>

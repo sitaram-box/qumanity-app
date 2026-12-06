@@ -1,5 +1,5 @@
 /**
- * Persistent header for the 4 signed-in timelines: the Qumanity wordmark, a notification bell
+ * Persistent header for the signed-in timelines: the Orbital Q lockup (logo + "umanity.in"), a notification bell
  * (unread Personal-timeline chats + pending people-requests, polled every 30s) and a power-icon
  * Sign out button. Per the user's explicit correction, registering a new member is never offered
  * from inside the dashboard — a person must sign out first, then use Welcome's "Create my
@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Q from '@/api/qumanity';
-import { Logo } from '@/components/ui';
+import { Lockup } from '@/components/ui';
 import { useApp } from '@/state/app';
 import { colors, fonts, space } from '@/theme';
 
@@ -52,8 +52,7 @@ export default function DashboardHeader() {
   return (
     <View style={[styles.wrap, { paddingTop: insets.top + 6 }]}>
       <View style={styles.brand}>
-        <Logo size={24} />
-        <Text style={styles.wordmark}>Qumanity</Text>
+        <Lockup height={40} />
       </View>
       <View style={styles.actions}>
         <TouchableOpacity
@@ -89,7 +88,6 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  wordmark: { fontFamily: fonts.displayBold, fontSize: 17, color: colors.text, letterSpacing: 0.2 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   iconBtn: {
     width: 32,

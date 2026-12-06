@@ -10,7 +10,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import * as Q from '@/api/qumanity';
 import { IndiaScoreboard } from '@/components/IndiaScoreboard';
 import { SubcontinentMap } from '@/components/SubcontinentMap';
-import { Button, Logo, Screen, SectionTitle } from '@/components/ui';
+import { Button, Lockup, Screen, SectionTitle } from '@/components/ui';
 import { colors, fonts, radius, space, timelineColors, tint, type } from '@/theme';
 
 const TIMELINES: { name: string; note: string; color: string; icon: React.ComponentProps<typeof Ionicons>['name'] }[] = [
@@ -34,8 +34,7 @@ export default function Welcome() {
       }
     >
       <View style={styles.hero}>
-        <Logo size={84} />
-        <Text style={styles.brand}>Qumanity</Text>
+        <Lockup height={84} />
         <Text style={styles.tag}>QUANTUM + HUMANITY</Text>
         <Text style={styles.intro}>A governance protocol for humanity, harmony & peace — your voice, from your village all the way to Earth.</Text>
       </View>
@@ -270,7 +269,6 @@ const styles = StyleSheet.create({
   reviewText: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.text },
   reviewBy: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.faint },
   hero: { alignItems: 'center', marginTop: space.md, marginBottom: space.lg },
-  brand: { fontFamily: fonts.displayBold, fontSize: 30, color: colors.gold, marginTop: space.sm },
   tag: { fontFamily: fonts.bold, fontSize: 10.5, color: colors.dim, letterSpacing: 2.5, marginTop: 2 },
   intro: { fontFamily: fonts.body, color: colors.text, fontSize: 14.5, lineHeight: 21, textAlign: 'center', marginTop: space.md, paddingHorizontal: space.sm },
   mapCard: {

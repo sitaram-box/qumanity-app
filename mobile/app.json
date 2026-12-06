@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#03050f",
+        "backgroundColor": "#0a0a1a",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png"
       },
@@ -35,7 +35,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 220,
-          "backgroundColor": "#03050f"
+          "backgroundColor": "#0a0a1a"
         }
       ],
       "expo-secure-store",
@@ -48,7 +48,7 @@
       ]
     ],
     "scheme": "qumanity",
-    "backgroundColor": "#03050f",
+    "backgroundColor": "#0a0a1a",
     "experiments": {
       "typedRoutes": true
     },

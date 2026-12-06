@@ -11,7 +11,7 @@ import { useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View, type ListViewToken } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Q from '@/api/qumanity';
-import { Button, Logo } from '@/components/ui';
+import { Button, Lockup } from '@/components/ui';
 import { colors, fonts, radius, space, timelineColors, tint } from '@/theme';
 import { CosmicBackground } from '@/components/CosmicBackground';
 
@@ -193,9 +193,15 @@ export default function Tour() {
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         renderItem={({ item }) => (
           <View style={[styles.slide, { width }]}>
-            <View style={[styles.hero, { backgroundColor: tint(item.color, '1a'), borderColor: tint(item.color, '55') }]}>
-              {item.logo ? <Logo size={112} /> : <Ionicons name={item.icon!} size={52} color={item.color} />}
-            </View>
+            {item.logo ? (
+              <View style={styles.lockup}>
+                <Lockup height={96} />
+              </View>
+            ) : (
+              <View style={[styles.hero, { backgroundColor: tint(item.color, '1a'), borderColor: tint(item.color, '55') }]}>
+                <Ionicons name={item.icon!} size={52} color={item.color} />
+              </View>
+            )}
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.body}>{item.body}</Text>
             <View style={styles.points}>
@@ -233,6 +239,7 @@ const styles = StyleSheet.create({
   skipText: { color: colors.dim, fontFamily: fonts.bold, fontSize: 13 },
   exit: { width: 30, height: 30, borderRadius: radius.pill, backgroundColor: colors.panel, alignItems: 'center', justifyContent: 'center' },
   slide: { paddingHorizontal: space.xl, paddingTop: space.lg, alignItems: 'center' },
+  lockup: { height: 148, justifyContent: 'center', marginBottom: space.xl },
   hero: { width: 148, height: 148, borderRadius: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 1, marginBottom: space.xl },
   title: { color: colors.text, fontFamily: fonts.displayBold, fontSize: 24, textAlign: 'center' },
   body: { color: colors.dim, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: space.sm, marginBottom: space.xl },

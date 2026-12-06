@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import type { ComponentProps, ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,8 +17,6 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SvgXml } from 'react-native-svg';
-import { LOGO_SVG } from '@/brand/logoSvg';
 import { colors, fonts, radius, space, tint, type } from '@/theme';
 import { CosmicBackground } from './CosmicBackground';
 
@@ -78,8 +77,26 @@ export function TabHeading({ title, note, accent, right }: { title: string; note
   );
 }
 
+/**
+ * The website's Orbital Q logo (static/images/logo-qumanity*.svg), cream for dark backgrounds,
+ * as PNGs at 1x/2x/3x (tools/logo/export_orbital_q.sh): the SVGs are about 211 KB of points each,
+ * slow to draw on a phone, and the lockup's lettering depends on fonts a phone may not have.
+ */
+const LOGO_MARK = require('../../assets/brand/logo-mark.png');
+const LOGO_LOCKUP = require('../../assets/brand/logo-lockup.png');
+/** The lockup's own proportions (660 x 240). */
+export const LOCKUP_RATIO = 660 / 240;
+
+/** The Orbital Q mark alone (the globe in the Q). */
 export function Logo({ size = 96 }: { size?: number }) {
-  return <SvgXml xml={LOGO_SVG} width={size} height={size} />;
+  return <Image source={LOGO_MARK} style={{ width: size, height: size }} accessibilityRole="image" accessibilityLabel="Qumanity" />;
+}
+
+/** The Orbital Q with "umanity.in", as in the website header. */
+export function Lockup({ height = 48 }: { height?: number }) {
+  return (
+    <Image source={LOGO_LOCKUP} style={{ width: height * LOCKUP_RATIO, height }} accessibilityRole="image" accessibilityLabel="Qumanity" />
+  );
 }
 
 export function Title({ children }: { children: ReactNode }) {

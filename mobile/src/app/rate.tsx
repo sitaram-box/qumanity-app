@@ -9,7 +9,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Q from '@/api/qumanity';
-import { Button, ErrorText, Logo, Screen } from '@/components/ui';
+import { Button, ErrorText, Lockup, Screen } from '@/components/ui';
 import { colors, fonts, radius, space } from '@/theme';
 
 const WORDS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
@@ -51,7 +51,7 @@ export default function Rate() {
     return (
       <Screen footer={<Button title="Continue" icon="arrow-forward" onPress={done} />}>
         <View style={styles.center}>
-          <Logo size={96} />
+          <Lockup height={80} />
           <Text style={styles.title}>Thank you!</Text>
           <Text style={styles.sub}>Your {stars}-star rating helps Qumanity reach more villages.</Text>
         </View>
@@ -69,7 +69,7 @@ export default function Rate() {
       }
     >
       <View style={styles.center}>
-        <Logo size={72} />
+        <Lockup height={64} />
         <Text style={styles.title}>How do you like Qumanity?</Text>
         <Text style={styles.sub}>We ask only once. Your rating helps us improve and grow.</Text>
       </View>
