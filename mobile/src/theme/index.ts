@@ -53,6 +53,7 @@ export const cosmic = {
  *   nav*   — .qm-bottom-nav (bar, border-top, button text, the active button's gold tint)
  *   strip* — .qm-location-tabs-row (the #2A3441 bar the level tabs sit in, and their text)
  *   activeGradient — the active level tab's 135° saffron → gold fill (text on it: colors.onAccent)
+ *   dot* / pill* — .dq-dot (the header's round buttons) and .qm-timebox-box (the time pill)
  */
 export const chrome = {
   navBg: colors.ink, // var(--qm-navy), which cosmic.css sets to --qm-bg-deep
@@ -62,6 +63,10 @@ export const chrome = {
   strip: '#2A3441',
   stripText: 'rgba(255, 255, 255, 0.68)',
   activeGradient: ['#ff8a1f', '#ffd24a'] as const,
+  // .dq-dot (the header's round search / language / bell buttons) and .qm-timebox-box (time pill)
+  dotBorder: '#B8860B',
+  dotBg: 'rgba(255, 210, 74, 0.18)',
+  pillText: '#FFD700',
 } as const;
 
 export const fonts = {

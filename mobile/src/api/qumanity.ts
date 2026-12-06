@@ -1053,12 +1053,14 @@ export const electionSentiment = (level: 'country' | 'state', id: string) =>
 export interface TimeBox {
   date: string;
   time: string;
+  /** IANA zone of the Present Location (e.g. "Asia/Kolkata"); the header's time pill ticks in it. */
+  timezone?: string;
   tz_abbr: string;
   place: string;
   sunrise: string;
   sunset: string;
   note?: string;
-  panchang: { vaar: string; tithi: string; nakshatra: string; chandra_maas: string; surya_maas: string };
+  panchang: { vaar: string; tithi: string; nakshatra: string; chandra_maas: string; surya_maas: string; chandra_rashi?: string };
   sky: { ascendant: string; houses: { n: number; sign: string; asc: boolean; planets: { planet: string; text: string }[] }[] };
 }
 export const timebox = () => api<TimeBox>('/api/timebox');
