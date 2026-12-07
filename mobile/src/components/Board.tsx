@@ -3,14 +3,23 @@
  * opens on Live voting; the ❄ Frozen button (right of the voting rule) switches to frozen
  * and elevated posts with scores, dates and comments. The message box stays at
  * the bottom: free text in the Village, paid text on Tehsil → Zone.
+ *
+ * 2026-12-07, the voting lock and translation (website board_lock_core / board_translate_core):
+ * a live post the member hasn't voted on shows a short preview and "Open to read and vote". Opening
+ * it (POST /api/board/<id>/open) locks it until they vote; closing it asks for the vote first
+ * (components/BoardLock). A post set aside waits in the bar above the composer. Every card can carry
+ * "Translate to {mother tongue}" when the website sends translate_to.
  */
 
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Q from '@/api/qumanity';
+import { dismissReleased, refreshPending, setPending, useBoardPending } from '@/state/boardPending';
 import { colors, fonts, radius, space, tint } from '@/theme';
 import { Avatar } from './Avatar';
+import { PostSheet, TranslateLine, usePostTranslation, VotePopup, WaitingBar } from './BoardLock';
+import { cardPreview, closeNeedsVote, LOCK_TEXT, pendingFromError, pendingLabel, votesOnCard, type VoteValue } from './boardLock.logic';
 import { ErrorText } from './ui';
 
 const MAX_POST = 1000;
@@ -39,6 +48,97 @@ export function BoardView({ level, currency, onLoaded }: { level: Q.BoardLevel; 
     setFrozen(false);
     load();
   }, [load]);
+
+  // ---- the voting lock ----
+  const { pending, released } = useBoardPending();
+  const [opened, setOpened] = useState<Q.OpenedPost | null>(null);
+  const [votedHere, setVotedHere] = useState(false);
+  /** 'close': asked to close a locked post; 'pending': tried to open a post while another waits. */
+  const [popup, setPopup] = useState<{ mode: 'close' } | { mode: 'pending'; post: Q.BoardPending; after: number | null } | null>(null);
+  const [lockBusy, setLockBusy] = useState(false);
+  const [lockError, setLockError] = useState<string>();
+
+  useEffect(() => {
+    refreshPending();
+  }, [level]);
+
+  const openPost = useCallback(async (id: number) => {
+    setLockBusy(true);
+    setLockError(undefined);
+    try {
+      const r = await Q.openPost(id);
+      setVotedHere(false);
+      setOpened(r);
+      refreshPending();
+    } catch (e) {
+      const waiting = pendingFromError(e);
+      if (waiting) {
+        setPending(waiting);
+        setPopup({ mode: 'pending', post: waiting, after: waiting.post_id === id ? null : id });
+      } else setError((e as Error).message);
+    } finally {
+      setLockBusy(false);
+    }
+  }, []);
+
+  function closeSheet() {
+    setOpened(null);
+    setPopup(null);
+    setLockError(undefined);
+  }
+
+  function requestClose() {
+    if (popup?.mode === 'close') return setPopup(null);
+    if (opened && closeNeedsVote(opened.locked, votedHere)) setPopup({ mode: 'close' });
+    else closeSheet();
+  }
+
+  async function voteOpened(v: VoteValue) {
+    if (!opened) return;
+    setLockBusy(true);
+    setLockError(undefined);
+    try {
+      const r = await Q.vote(opened.post.id, v);
+      setVotedHere(true);
+      setOpened({ ...opened, locked: false, post: { ...opened.post, my_vote: v, score: r.score } });
+      if (popup?.mode === 'close') closeSheet();
+      refreshPending();
+      load();
+    } catch (e) {
+      setLockError((e as Error).message);
+    } finally {
+      setLockBusy(false);
+    }
+  }
+
+  async function minimize() {
+    if (!opened) return;
+    try {
+      await Q.minimizePost(opened.post.id);
+    } catch {
+      // 404: it no longer waits for a vote (voted elsewhere, window closed) -- just close.
+    }
+    closeSheet();
+    refreshPending();
+  }
+
+  async function votePending(v: VoteValue) {
+    if (popup?.mode !== 'pending') return;
+    setLockBusy(true);
+    setLockError(undefined);
+    try {
+      await Q.vote(popup.post.post_id, v);
+      const after = popup.after;
+      setPopup(null);
+      await refreshPending();
+      load();
+      if (after) openPost(after);
+    } catch (e) {
+      setLockError((e as Error).message);
+    } finally {
+      setLockBusy(false);
+    }
+  }
 
   if (!data) {
     return error ? <ErrorText>{error}</ErrorText> : <ActivityIndicator color={colors.gold} style={{ marginTop: space.xl }} />;
@@ -91,9 +191,15 @@ export function BoardView({ level, currency, onLoaded }: { level: Q.BoardLevel; 
             <Text style={styles.empty}>{frozen ? 'No frozen posts yet.' : data.can_post ? 'No posts yet — write the first one below.' : 'No posts open for voting.'}</Text>
           </View>
         }
-        renderItem={({ item }) => <PostCard post={item} onChanged={load} />}
+        renderItem={({ item }) => <PostCard post={item} onChanged={load} onOpen={() => openPost(item.id)} opening={lockBusy} />}
       />
       <ErrorText>{error}</ErrorText>
+      <WaitingBar
+        pending={opened ? null : pending}
+        released={released}
+        onOpen={() => pending && openPost(pending.post_id)}
+        onDismissReleased={dismissReleased}
+      />
       {canWrite && (
         <Composer
           level={level}
@@ -104,11 +210,53 @@ export function BoardView({ level, currency, onLoaded }: { level: Q.BoardLevel; 
           onPosted={load}
         />
       )}
+
+      <PostSheet
+        opened={opened}
+        item={opened ? data.posts.find((p) => p.id === opened.post.id) : undefined}
+        busy={lockBusy}
+        error={popup ? undefined : lockError}
+        onVote={voteOpened}
+        onRequestClose={requestClose}
+        onMinimize={opened && closeNeedsVote(opened.locked, votedHere) ? minimize : undefined}
+        overlay={
+          // A locked post being closed: the popup over the opened post.
+          <VotePopup
+            inline
+            visible={popup?.mode === 'close' && !!opened}
+            label={opened ? opened.post.title || opened.post.content.slice(0, 90) : ''}
+            busy={lockBusy}
+            error={lockError}
+            onVote={voteOpened}
+            onBack={() => setPopup(null)}
+            onMinimize={minimize}
+          />
+        }
+      />
+      {/* Another post was tapped while one still waits for a vote (409 board.vote_pending). */}
+      <VotePopup
+        visible={popup?.mode === 'pending' && !opened}
+        label={popup?.mode === 'pending' ? pendingLabel(popup.post) : ''}
+        busy={lockBusy}
+        error={lockError}
+        onVote={votePending}
+        backLabel={popup?.mode === 'pending' && popup.after ? 'Read it first' : LOCK_TEXT.backToReading}
+        onBack={() => {
+          const p = popup?.mode === 'pending' ? popup.post : null;
+          setPopup(null);
+          setLockError(undefined);
+          if (p) openPost(p.post_id);
+        }}
+      />
     </View>
   );
 }
 
-function PostCard({ post, onChanged }: { post: Q.BoardPost; onChanged: () => void }) {
+function PostCard({ post, onChanged, onOpen, opening }: { post: Q.BoardPost; onChanged: () => void; onOpen: () => void; opening: boolean }) {
+  // A live post still to vote on is read in the opened view (the website locks it there).
+  const mustOpen = post.can_vote && post.my_vote === null;
+  const preview = cardPreview(post);
+  const t = usePostTranslation(post.id, !!post.translate_to, !mustOpen && !post.locked_body);
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState('');
   const [error, setError] = useState<string>();
@@ -142,7 +290,10 @@ function PostCard({ post, onChanged }: { post: Q.BoardPost; onChanged: () => voi
 
   const ends = new Date(post.voting_end);
   const scoreColor = post.score > 0 ? colors.earth : post.score < 0 ? colors.danger : colors.dim;
-  const author = post.mine ? 'You' : post.author;
+  const author = post.mine ? 'You' : t.head?.author || post.author;
+  const title = t.head && !t.head.untitled ? t.head.title : post.title;
+  // An untitled post's translated heading is the start of its text: it stands in for the preview.
+  const shown = t.body ?? (t.head?.untitled ? t.head.title : preview);
   return (
     <View style={styles.post}>
       <View style={styles.postHead}>
@@ -172,9 +323,28 @@ function PostCard({ post, onChanged }: { post: Q.BoardPost; onChanged: () => voi
           ↑ From {post.origin.level} · score {post.origin.score}
         </Text>
       )}
-      <Text style={styles.content}>{post.content}</Text>
+      {title ? <Text style={styles.postTitle}>{title}</Text> : null}
+      {shown ? (
+        <Text style={styles.content} numberOfLines={mustOpen ? 4 : undefined}>
+          {shown}
+        </Text>
+      ) : null}
+      {post.translate_to ? <TranslateLine t={t} target={post.translate_to} source={post.lang_name} /> : null}
 
-      {post.can_vote && (
+      {mustOpen && (
+        <Pressable
+          onPress={onOpen}
+          disabled={opening}
+          style={({ pressed }) => [styles.openBtn, (pressed || opening) && { opacity: 0.7 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Open to read and vote"
+        >
+          <Ionicons name="reader-outline" size={16} color={colors.onAccent} />
+          <Text style={styles.openText}>Open to read and vote</Text>
+        </Pressable>
+      )}
+
+      {votesOnCard(post) && (
         <View style={styles.votes}>
           {([1, 0, -1] as const).map((v) => {
             const on = post.my_vote === v;
@@ -195,7 +365,7 @@ function PostCard({ post, onChanged }: { post: Q.BoardPost; onChanged: () => voi
         </View>
       )}
 
-      {post.can_comment && (
+      {post.can_comment && post.status === 'freeze' && (
         <View style={styles.comments}>
           {post.comments.map((c, i) => (
             <View key={i} style={styles.commentLine}>
@@ -321,6 +491,9 @@ const styles = StyleSheet.create({
   score: { fontFamily: fonts.bold, fontSize: 13 },
   origin: { color: colors.saffron, fontFamily: fonts.medium, fontSize: 11, marginTop: 6 },
   content: { color: colors.text, fontFamily: fonts.body, fontSize: 15, lineHeight: 21.5, marginTop: space.sm },
+  postTitle: { color: colors.text, fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, marginTop: space.sm },
+  openBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, borderRadius: radius.pill, backgroundColor: colors.gold, marginTop: space.md },
+  openText: { color: colors.onAccent, fontFamily: fonts.bold, fontSize: 14 },
   votes: { flexDirection: 'row', gap: 6, marginTop: space.md },
   voteBtn: {
     flex: 1,

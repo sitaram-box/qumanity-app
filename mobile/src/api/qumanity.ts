@@ -58,6 +58,9 @@ export interface Me {
    * 2026-11-08, account_access_type()). true when the member's Present Location's country is
    * outside the 10 Public Account Activation countries; hides the Public tab/timeline. */
   is_global_account: boolean;
+  /** Website 2026-12-06: the same values as GET /api/board/pending, so the waiting bar can show at start-up. */
+  board_pending?: BoardPending | null;
+  board_released?: BoardReleased | null;
 }
 
 // ---------- auth ----------
@@ -203,7 +206,8 @@ export interface BoardPost {
   author_gender?: Gender | null;
   author_profile_picture_url?: string | null;
   mine: boolean;
-  content: string;
+  /** null only when locked_body is true (the body comes from openPost). */
+  content: string | null;
   status: 'active' | 'freeze' | 'returned_to_author'; // elevated = 'freeze' with elevated_to set
   score: number;
   my_vote: -1 | 0 | 1 | null;
@@ -216,6 +220,23 @@ export interface BoardPost {
   comments: { who: string; text: string; at: string; user_id?: number; gender?: Gender | null; profile_picture_url?: string | null }[];
   can_vote: boolean;
   can_comment: boolean;
+  /** Website 2026-12-06 (board translation plan): an optional heading. */
+  title?: string | null;
+  post_kind?: 'member' | 'test' | 'council_update';
+  /** The post's language ("hi", "en", …), read from its script or set by the author; null if unknown. */
+  lang_code?: string | null;
+  lang_name?: BoardLanguage | null;
+  /** The reader's mother tongue when a "Translate to …" link should show; null otherwise. */
+  translate_to?: BoardLanguage | null;
+  /** QM_BOARD_STRICT_OPEN on: the body is withheld until the post is opened (content is null). */
+  locked_body?: boolean;
+  /** With locked_body, the first 90 characters of an untitled post. */
+  teaser?: string | null;
+}
+export interface BoardLanguage {
+  code: string;
+  name: string;
+  native: string;
 }
 export interface Board {
   level: BoardLevel;
@@ -237,6 +258,83 @@ export const board = (level: BoardLevel) => api<Board>(`/api/board/${level}`);
 export const createPost = (level: BoardLevel, content: string) => api<{ id: number }>('/api/board/post', { body: { level, content } });
 export const vote = (post_id: number, value: -1 | 0 | 1) => api<{ score: number }>('/api/board/vote', { body: { post_id, value } });
 export const comment = (post_id: number, text: string) => api<{ status: string }>('/api/board/comment', { body: { post_id, text } });
+
+// ---------- board: the voting lock and translation (website 2026-12-06/07, board_lock_core.py,
+// board_translate_core.py; docs/PHONE_APP_MIGRATION_PLAN.md §7) ----------
+// Opening a post the member can vote on locks it until they vote +1, 0 or −1: no other post can be
+// opened, on any board, on the website or here. The lock lives on the server. The vote itself is
+// still POST /api/board/vote (vote() above); it releases the lock in the same transaction.
+
+/** The post waiting for this member's vote. Never carries the body. */
+export interface BoardPending {
+  post_id: number;
+  level: BoardLevel;
+  group_id: string;
+  title: string | null;
+  /** The start of an untitled post. */
+  teaser: string | null;
+  lang_code: string | null;
+  voting_end: string | null;
+  opened_at: string;
+  /** Set aside to the waiting bar. */
+  minimized: boolean;
+}
+/** A one-time notice: a lock ended without a vote because voting became impossible. */
+export interface BoardReleased {
+  post_id: number;
+  reason: 'closed' | 'gone' | 'moved';
+  title: string | null;
+}
+export interface OpenedPost {
+  post: {
+    id: number;
+    title: string | null;
+    content: string;
+    lang_code: string | null;
+    status: BoardPost['status'];
+    level: BoardLevel;
+    score: number;
+    voting_end: string;
+    my_vote: -1 | 0 | 1 | null;
+  };
+  /** true: the member must vote before closing it or opening another post. */
+  locked: boolean;
+  can_vote: boolean;
+}
+/** Opens a post and returns its full text. 409 error_code "board.vote_pending" (ApiError.data.pending:
+ * a BoardPending) when a different post is still waiting for a vote; 404 for a post they can't see. */
+export const openPost = (id: number) => api<OpenedPost>(`/api/board/${id}/open`, { body: {} });
+/** Sets the open post aside to the waiting bar; the lock stays. 404 when it isn't waiting for a vote. */
+export const minimizePost = (id: number) => api<{ status: string }>(`/api/board/${id}/minimize`, { body: {} });
+export const boardPending = () => api<{ pending: BoardPending | null; released: BoardReleased | null }>('/api/board/pending');
+
+export interface TranslatedHead {
+  post_id: number;
+  part: 'head';
+  /** The title translated, or the start of an untitled post ending in "…". */
+  title: string;
+  untitled: boolean;
+  /** The author's name in the reader's script (done on the server, never sent for translation). */
+  author: string;
+  source: BoardLanguage | null;
+  target: BoardLanguage | null;
+  cached: boolean;
+}
+export interface TranslatedBody {
+  post_id: number;
+  part: 'body';
+  content: string;
+  source: BoardLanguage | null;
+  target: BoardLanguage | null;
+  cached: boolean;
+}
+/** Into the reader's mother tongue. Errors carry error_code translate.* or board.open_first (the body
+ * of a post still to vote on, before it was opened). */
+export function translatePost(id: number, part: 'head'): Promise<TranslatedHead>;
+export function translatePost(id: number, part: 'body'): Promise<TranslatedBody>;
+export function translatePost(id: number, part: 'head' | 'body') {
+  return api<TranslatedHead | TranslatedBody>(`/api/board/${id}/translate`, { body: { part }, timeoutMs: 30_000 });
+}
 /** The member's own posts returned to them, by the vote or (website 2026-12-04) by staff. */
 export const removedPosts = () =>
   api<{

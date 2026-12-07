@@ -25,7 +25,9 @@ let server: string | null = null;
 let onUnauthorized: (() => void) | null = null;
 
 export class ApiError extends Error {
-  constructor(message: string, readonly status: number) {
+  /** The website's machine-readable error_code (e.g. "board.vote_pending"), when it sent one, and
+   * the whole JSON reply, for errors that carry more (the 409's `pending` post). */
+  constructor(message: string, readonly status: number, readonly code?: string, readonly data?: unknown) {
     super(message);
   }
 }
@@ -184,7 +186,8 @@ async function handle<T>(res: Response): Promise<T> {
     );
   }
   if (!res.ok) {
-    throw new ApiError((data as { error?: string } | null)?.error ?? `Something went wrong (${res.status}).`, res.status);
+    const body = data as { error?: string; error_code?: string } | null;
+    throw new ApiError(body?.error ?? `Something went wrong (${res.status}).`, res.status, body?.error_code, data ?? undefined);
   }
   return data as T;
 }
