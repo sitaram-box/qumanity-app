@@ -8,7 +8,8 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "org.qumanity.app"
+      "bundleIdentifier": "org.qumanity.app",
+      "buildNumber": "1.0.7"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,6 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "org.qumanity.app",
+      "versionCode": 107,
       "permissions": [
         "android.permission.RECORD_AUDIO"
       ]
