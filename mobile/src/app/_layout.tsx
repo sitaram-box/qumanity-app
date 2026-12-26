@@ -11,9 +11,23 @@ import { Logo } from '@/components/ui';
 import { QM_MARQUEE_ENABLED } from '@/config';
 import { AppProvider, useApp } from '@/state/app';
 import { colors } from '@/theme';
+import { QM_WEB_SHELL } from '@/shell/shell.logic';
+import { WebShell } from '@/shell/WebShell';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Fraunces_600SemiBold, Fraunces_700Bold, Inter_400Regular, Inter_500Medium, Inter_700Bold });
+  // App 2.0.0 (owner, 26 Dec 2026): the app is the website's own pages, so it works exactly like the
+  // website. The native screens below stay in the code for one release, reachable only in a test
+  // build with EXPO_PUBLIC_QM_WEB_SHELL=false, and are removed once 2.0.0 is tested on real phones.
+  if (QM_WEB_SHELL) {
+    return (
+      <SafeAreaProvider>
+        <WebShell />
+        {/* "A new version is available": only a new shell needs a new APK now. */}
+        {fontsLoaded && <UpdateBanner />}
+      </SafeAreaProvider>
+    );
+  }
   return (
     <SafeAreaProvider>
       <AppProvider>

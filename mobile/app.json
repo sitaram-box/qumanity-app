@@ -2,14 +2,14 @@
   "expo": {
     "name": "Qumanity",
     "slug": "qumanity",
-    "version": "1.0.7",
-    "orientation": "portrait",
+    "version": "2.0.0",
+    "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "org.qumanity.app",
-      "buildNumber": "1.0.7"
+      "buildNumber": "2.0.0"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,8 +19,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "org.qumanity.app",
-      "versionCode": 107,
-      "permissions": [
+      "versionCode": 200,
+      "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
       ]
     },
