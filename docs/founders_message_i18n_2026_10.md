@@ -18,9 +18,8 @@ real translated copy of the full letter in every language, not just the homepage
    - the literal `{founder_account_id}` placeholder, untouched, for `founder_core.get_message()`'s
      existing runtime substitution,
    - "Qumanity" left untranslated throughout,
-   - the closing three lines (जय श्री राम / Jai Hind / Jai Humanity) unchanged in every language —
-     a deliberate choice, not an oversight: this is a fixed, nationwide patriotic closing, not
-     ordinary prose to localize.
+   - the closing lines unchanged in every language (historical; retired 2026-12-26 — the only
+     closing is now the brand mantra, in Devanagari in every language and never localized).
    Seeded via a new one-off script, `scripts/seed_founder_message_i18n.py` (safe to re-run — it
    UPSERTs by language), into the existing `founder_messages` table `founder_core.py` already had
    ready for exactly this (`language` column, previously only an `'en'` row existed).

@@ -1,5 +1,6 @@
 /** Shared UI kit: screen shell, headers, text, buttons, fields, chips, cards, list rows, avatar, logo. */
 
+import { BrandLockup } from './BrandLockup';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -84,7 +85,6 @@ export function TabHeading({ title, note, accent, right }: { title: string; note
  * slow to draw on a phone, and the lockup's lettering depends on fonts a phone may not have.
  */
 const LOGO_MARK = require('../../assets/brand/logo-mark.png');
-const LOGO_LOCKUP = require('../../assets/brand/logo-lockup.png');
 /** The lockup's own proportions (660 x 240). */
 export const LOCKUP_RATIO = 660 / 240;
 
@@ -93,11 +93,10 @@ export function Logo({ size = 96 }: { size?: number }) {
   return <Image source={LOGO_MARK} style={{ width: size, height: size }} accessibilityRole="image" accessibilityLabel="Qumanity" />;
 }
 
-/** The Orbital Q with "umanity.in", as in the website header. */
+/** The brand lockup (owner 26 Dec 2026: the logo never shows ".in"), the same as the website
+ * header. Kept under this name for the older native screens; `height` is the Q icon's height. */
 export function Lockup({ height = 48 }: { height?: number }) {
-  return (
-    <Image source={LOGO_LOCKUP} style={{ width: height * LOCKUP_RATIO, height }} accessibilityRole="image" accessibilityLabel="Qumanity" />
-  );
+  return <BrandLockup size={height} />;
 }
 
 export function Title({ children }: { children: ReactNode }) {

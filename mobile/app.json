@@ -35,9 +35,9 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
-          "imageWidth": 220,
-          "backgroundColor": "#0a0a1a"
+          "image": "./assets/splash-lockup.png",
+          "imageWidth": 300,
+          "backgroundColor": "#FBFAF6"
         }
       ],
       "expo-secure-store",
@@ -50,7 +50,7 @@
       ]
     ],
     "scheme": "qumanity",
-    "backgroundColor": "#0a0a1a",
+    "backgroundColor": "#FBFAF6",
     "experiments": {
       "typedRoutes": true
     },

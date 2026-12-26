@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import type { FileDownloadEvent, ShouldStartLoadRequest, WebViewOpenWindowEvent } from 'react-native-webview/lib/WebViewTypes';
 import { currentServer } from '@/api/client';
+import { BrandLockup, BrandMantra } from '@/components/BrandLockup';
 import { appUserAgent, backGoesBack, linkAction, startUrl } from './shell.logic';
 
 // The website's paper and ink (static/css/vedic.css), so the edges of the screen match the pages.
@@ -27,6 +28,9 @@ const GREY = '#5E5E5E';
 export function WebShell() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  // Owner 26 Dec 10:35 IST: the logo on the loading and "No internet" screens is big and clear: the Q is
+  // about 40% of the screen width, kept inside the screen (the whole logo is ~2.65 Q-heights wide).
+  const logo = Math.round(Math.min(width * 0.4, (width - 64) / 2.65, height * 0.3, 260));
   // WebView<object>: the library's default type parameter (undefined) turns its props into `never`.
   const web = useRef<WebView<object>>(null);
   const server = currentServer();
@@ -119,7 +123,9 @@ export function WebShell() {
         startInLoadingState
         renderLoading={() => (
           <View style={styles.center}>
+            <BrandLockup size={logo} />
             <ActivityIndicator color={INK} />
+            <View style={[styles.foot, { bottom: 24 }]}><BrandMantra /></View>
           </View>
         )}
         onError={() => setFailed(true)}
@@ -135,11 +141,13 @@ export function WebShell() {
       />
       {failed && (
         <View style={[StyleSheet.absoluteFill, styles.center, { paddingTop: insets.top }]}>
+          <BrandLockup size={logo} />
           <Text style={styles.title}>No internet</Text>
           <Text style={styles.body}>Qumanity needs a connection. Check the signal or Wi-Fi, then try again.</Text>
           <Pressable onPress={retry} style={styles.button} accessibilityRole="button">
             <Text style={styles.buttonText}>Try again</Text>
           </Pressable>
+          <View style={[styles.foot, { bottom: 24 + bottom }]}><BrandMantra /></View>
         </View>
       )}
     </View>
@@ -149,9 +157,12 @@ export function WebShell() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: PAPER },
   web: { flex: 1, backgroundColor: PAPER },
+  // The mantra at the bottom of the screen, never under the logo (owner 26 Dec 10:26 IST).
+  foot: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: PAPER, padding: 32, gap: 14 },
   title: { color: INK, fontSize: 22, fontFamily: Platform.select({ android: 'serif', default: 'Georgia' }) },
   body: { color: GREY, fontSize: 15, textAlign: 'center', maxWidth: 420, lineHeight: 22 },
-  button: { borderWidth: 1, borderColor: INK, backgroundColor: INK, paddingVertical: 14, paddingHorizontal: 28, minHeight: 48 },
-  buttonText: { color: PAPER, fontSize: 16 },
+  // Same as the website's filled buttons: haldi gold with kumkum maroon text (owner 26 Dec 2026).
+  button: { borderWidth: 1, borderColor: INK, backgroundColor: '#F2B705', paddingVertical: 14, paddingHorizontal: 28, minHeight: 48 },
+  buttonText: { color: '#7B1E1E', fontSize: 16, fontWeight: '700' },
 });
