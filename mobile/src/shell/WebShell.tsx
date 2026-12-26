@@ -31,6 +31,8 @@ export function WebShell() {
   // Owner 26 Dec 10:35 IST: the logo on the loading and "No internet" screens is big and clear: the Q is
   // about 40% of the screen width, kept inside the screen (the whole logo is ~2.65 Q-heights wide).
   const logo = Math.round(Math.min(width * 0.4, (width - 64) / 2.65, height * 0.3, 260));
+  // Owner 27 Dec 01:50 IST: the mantra at the bottom must be easy to read: 24 on phones, up to 36 on tablets.
+  const mantraSize = Math.round(Math.max(24, Math.min(logo * 0.2, 36)));
   // WebView<object>: the library's default type parameter (undefined) turns its props into `never`.
   const web = useRef<WebView<object>>(null);
   const server = currentServer();
@@ -125,7 +127,7 @@ export function WebShell() {
           <View style={styles.center}>
             <BrandLockup size={logo} />
             <ActivityIndicator color={INK} />
-            <View style={[styles.foot, { bottom: 24 }]}><BrandMantra /></View>
+            <View style={[styles.foot, { bottom: 32 }]}><BrandMantra size={mantraSize} /></View>
           </View>
         )}
         onError={() => setFailed(true)}
@@ -147,7 +149,7 @@ export function WebShell() {
           <Pressable onPress={retry} style={styles.button} accessibilityRole="button">
             <Text style={styles.buttonText}>Try again</Text>
           </Pressable>
-          <View style={[styles.foot, { bottom: 24 + bottom }]}><BrandMantra /></View>
+          <View style={[styles.foot, { bottom: 32 + bottom }]}><BrandMantra size={mantraSize} /></View>
         </View>
       )}
     </View>

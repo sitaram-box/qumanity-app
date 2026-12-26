@@ -44,7 +44,14 @@ export function BrandLockup({ size = 56, variant = 'light', mantra: withMantra =
     >
       <View style={[styles.row, { gap: size * 0.06 }]}>
         <Image source={Q_ICON} style={{ height: size, width: size * Q_ASPECT }} resizeMode="contain" />
-        <Text style={[styles.word, { fontSize: word, lineHeight: size }]} numberOfLines={1} allowFontScaling={false}>
+        {/* Owner 26 Dec 2026: reads as one word, "Qumanity". The icon's width includes the feather tail
+            hanging below-right, so the word starts at the ring, over the tail (same numbers as the
+            website's .qm-brand-word: -0.18 and -0.065 of the icon height). */}
+        <Text
+          style={[styles.word, { fontSize: word, lineHeight: size, marginLeft: -size * 0.18, top: -size * 0.065 }]}
+          numberOfLines={1}
+          allowFontScaling={false}
+        >
           {BRAND_WORDMARK}
         </Text>
       </View>
