@@ -18,7 +18,7 @@ type Icon = ComponentProps<typeof Ionicons>['name'];
 // would open on the first array entry instead); this export is the supported way.
 export const unstable_settings = { initialRouteName: 'home' };
 
-/** Home in the middle (2026-11-25, Rohit's decision): Global and Public on the left, Personal and
+/** Home in the middle (2026-11-25, the owner's decision): Global and Public on the left, Personal and
  * Private on the right. Home (formerly "Chat", 2026-11-24 Unified Chat Architecture Step 3) is
  * the one tab that isn't a timeline -- it reads across all of them
  * (chat_core.list_my_conversations()) rather than belonging to just one -- and stays the tab the

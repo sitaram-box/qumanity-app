@@ -6,7 +6,7 @@ const s = { now: () => 'NOW', increment: (n: number) => `+${n}` };
 const base: RegistrationContext = {
   authUid: 'auth-1',
   phone: '+918287696616',
-  profile: { name: 'Rohit Mudgal', gender: 'M', dob: '1990-08-01', tob: '06:30', language: 'Hindi' },
+  profile: { name: 'Ram Mohan', gender: 'M', dob: '1990-08-01', tob: '06:30', language: 'Hindi' },
   birth: { id: 'CS.DL.5.4.1', name: 'Kondli Village', level: 'village', country_id: 'O_AS_IND' },
   present: { id: 'CS.DL.3.4.2', name: 'Bawana', level: 'village', country_id: 'O_AS_IND' },
   chain: { village: '111111111', tehsil: '222222222', earth: '999999999' },

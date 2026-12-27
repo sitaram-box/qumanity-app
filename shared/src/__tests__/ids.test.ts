@@ -35,8 +35,8 @@ describe('numeric IDs', () => {
 
 describe('readable (hidden) IDs', () => {
   it('initials: first + last word, or first + last letter', () => {
-    expect(nameInitials('Rohit Mudgal')).toBe('RM');
-    expect(nameInitials('Rohit Kumar Mudgal')).toBe('RM');
+    expect(nameInitials('Ram Mohan')).toBe('RM');
+    expect(nameInitials('Ram Kumar Mohan')).toBe('RM');
     expect(nameInitials('sita')).toBe('SA');
     expect(nameInitials('')).toBe('XX');
   });
@@ -55,7 +55,7 @@ describe('readable (hidden) IDs', () => {
   });
 
   it('builds and parses RM-0042-GM-AY-FL-<location>', () => {
-    const codes = personCodes({ name: 'Rohit Mudgal', gender: 'M', dob: '1990-08-01' }, '2026-09-26');
+    const codes = personCodes({ name: 'Ram Mohan', gender: 'M', dob: '1990-08-01' }, '2026-09-26');
     expect(codes).toMatchObject({ initials: 'RM', age_type: 'Y', zodiac_type: 'Leo', zodiac_code: 'FL', element: 'Fire' });
     const id = readableId(codes, 42, 'CS.DL.5.4.1E');
     expect(id).toBe('RM-0042-GM-AY-FL-CS.DL.5.4.1E');
@@ -73,7 +73,7 @@ describe('readable (hidden) IDs', () => {
 
 describe('registration validation', () => {
   it('accepts a complete profile', () => {
-    expect(validateProfile({ name: 'Rohit Mudgal', gender: 'M', dob: '1990-08-01', tob: '06:30', language: 'Hindi' }, '2026-09-26')).toEqual({});
+    expect(validateProfile({ name: 'Ram Mohan', gender: 'M', dob: '1990-08-01', tob: '06:30', language: 'Hindi' }, '2026-09-26')).toEqual({});
   });
 
   it('flags every bad field', () => {
