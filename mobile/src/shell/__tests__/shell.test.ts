@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appUserAgent, backGoesBack, isHome, linkAction, sameSite, startUrl } from '../shell.logic';
+import { appUserAgent, backGoesBack, isHome, linkAction, normalizeServerInput, sameSite, startUrl } from '../shell.logic';
 
 const S = 'https://qumanity.in';
 
@@ -65,5 +65,21 @@ describe('startUrl', () => {
   it('opens the homepage', () => {
     expect(startUrl('https://qumanity.in/')).toBe('https://qumanity.in/');
     expect(startUrl('http://10.0.2.2:5050')).toBe('http://10.0.2.2:5050/');
+  });
+});
+
+describe('normalizeServerInput (test APK: the Mac address)', () => {
+  it('adds http:// and the website port 5050', () => {
+    expect(normalizeServerInput('192.168.1.20')).toBe('http://192.168.1.20:5050');
+    expect(normalizeServerInput(' 192.168.1.20:5050/ ')).toBe('http://192.168.1.20:5050');
+  });
+  it('keeps a given port and https', () => {
+    expect(normalizeServerInput('http://10.0.0.5:8000')).toBe('http://10.0.0.5:8000');
+    expect(normalizeServerInput('https://test.example.org')).toBe('https://test.example.org');
+  });
+  it('refuses what is not an address', () => {
+    expect(normalizeServerInput('')).toBeNull();
+    expect(normalizeServerInput('http://192.168.1.20:5050/dashboard')).toBeNull();
+    expect(normalizeServerInput('not an address')).toBeNull();
   });
 });

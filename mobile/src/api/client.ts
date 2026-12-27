@@ -43,11 +43,18 @@ export function guessServer(): string {
 /** Dev-only override from mobile/.env (EXPO_PUBLIC_API_BASE_URL=http://<Mac LAN IP>:5050). */
 const DEV_API_BASE = (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
 
+/** Test APK for the owner's Mac (EAS profile "mactest", owner 26 Dec 2026): a standalone build that
+ * opens the website running on the Mac before it is pushed. Its address is asked once on first open
+ * (pre-filled from EXPO_PUBLIC_API_BASE_URL if the build had one) and kept on the phone. Normal release
+ * builds never set this and always use the live website. */
+export const QM_TEST_BUILD = (process.env.EXPO_PUBLIC_QM_TEST_BUILD ?? '').trim() === '1';
+
 /** No stored/user-set server yet: production builds always use the live
  * website (a .env value can never change that); development uses
  * EXPO_PUBLIC_API_BASE_URL when set, else the Mac's LAN address
  * (guessServer), since that's what's actually running during `expo start`. */
 export function defaultServer(): string {
+  if (QM_TEST_BUILD) return DEV_API_BASE;
   if (!__DEV__) return PRODUCTION_SERVER;
   return DEV_API_BASE || guessServer();
 }
@@ -76,8 +83,16 @@ export async function loadStoredSession(): Promise<{ token: string | null; serve
   token = await stored(TOKEN_KEY);
   // Release builds always use the live website: the sign-in screen no longer lets anyone change it
   // (2026-11-18), so an address saved by an older version is ignored rather than stuck forever.
-  server = __DEV__ ? ((await stored(SERVER_KEY)) ?? defaultServer()) : PRODUCTION_SERVER;
+  server = __DEV__ || QM_TEST_BUILD ? ((await stored(SERVER_KEY)) ?? defaultServer()) : PRODUCTION_SERVER;
   return { token, server };
+}
+
+/** Test APK only: the Mac address saved on this phone, or the one the build was given ('' = ask). */
+export async function loadTestServer(): Promise<string> {
+  if (!QM_TEST_BUILD) return currentServer();
+  const saved = await stored(SERVER_KEY);
+  if (saved) server = saved;
+  return currentServer();
 }
 
 export function currentServer(): string {

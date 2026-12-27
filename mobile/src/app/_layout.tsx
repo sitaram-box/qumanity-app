@@ -13,6 +13,8 @@ import { AppProvider, useApp } from '@/state/app';
 import { colors } from '@/theme';
 import { QM_WEB_SHELL } from '@/shell/shell.logic';
 import { WebShell } from '@/shell/WebShell';
+import { TestServerGate } from '@/shell/TestServer';
+import { QM_TEST_BUILD } from '@/api/client';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Fraunces_600SemiBold, Fraunces_700Bold, Inter_400Regular, Inter_500Medium, Inter_700Bold });
@@ -22,7 +24,8 @@ export default function RootLayout() {
   if (QM_WEB_SHELL) {
     return (
       <SafeAreaProvider>
-        <WebShell />
+        {/* The test APK (EAS profile "mactest") first asks for the Mac's address; release builds go straight in. */}
+        {QM_TEST_BUILD ? <TestServerGate /> : <WebShell />}
         {/* "A new version is available": only a new shell needs a new APK now. */}
         {fontsLoaded && <UpdateBanner />}
       </SafeAreaProvider>

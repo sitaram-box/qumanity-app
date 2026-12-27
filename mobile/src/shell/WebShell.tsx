@@ -25,7 +25,8 @@ const PAPER = '#FBFAF6';
 const INK = '#111111';
 const GREY = '#5E5E5E';
 
-export function WebShell() {
+/** onChangeServer: test APK only; a long press on the "No internet" logo lets the tester change the Mac address. */
+export function WebShell({ onChangeServer }: { onChangeServer?: () => void } = {}) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   // Owner 26 Dec 10:35 IST: the logo on the loading and "No internet" screens is big and clear: the Q is
@@ -143,7 +144,9 @@ export function WebShell() {
       />
       {failed && (
         <View style={[StyleSheet.absoluteFill, styles.center, { paddingTop: insets.top }]}>
-          <BrandLockup size={logo} />
+          <Pressable onLongPress={onChangeServer} disabled={!onChangeServer} delayLongPress={800} accessibilityRole="image">
+            <BrandLockup size={logo} />
+          </Pressable>
           <Text style={styles.title}>No internet</Text>
           <Text style={styles.body}>Qumanity needs a connection. Check the signal or Wi-Fi, then try again.</Text>
           <Pressable onPress={retry} style={styles.button} accessibilityRole="button">

@@ -13,11 +13,21 @@
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
+    "mactest": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": { "EXPO_PUBLIC_QM_TEST_BUILD": "1" }
+    },
     "production": {
       "autoIncrement": false
     }
   },
   "submit": {
+    "mactest": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": { "EXPO_PUBLIC_QM_TEST_BUILD": "1" }
+    },
     "production": {}
   }
 }

@@ -80,3 +80,17 @@ export function appUserAgent(version: string | null | undefined, width: number, 
 export function startUrl(server: string): string {
   return `${server.replace(/\/+$/, '')}/`;
 }
+
+/** Test APK: what the tester typed for the Mac's website ("192.168.1.20", "192.168.1.20:5050" or a
+ * full http(s) address) as a clean origin, or null when it isn't an address. Port 5050 is the
+ * website's own port and is added when none is given. */
+export function normalizeServerInput(input: string): string | null {
+  let s = input.trim().replace(/\/+$/, '');
+  if (!s) return null;
+  if (!/^https?:\/\//i.test(s)) s = `http://${s}`;
+  const u = parse(s);
+  if (!u || !u.hostname || u.pathname.replace(/\/+$/, '') !== '' || u.search || u.hash) return null;
+  if (!/^[a-z0-9.-]+$/i.test(u.hostname)) return null;
+  const port = u.port || (/^https:/i.test(s) ? '' : '5050');
+  return `${u.protocol}//${u.hostname}${port ? `:${port}` : ''}`;
+}
