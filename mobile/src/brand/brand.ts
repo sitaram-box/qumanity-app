@@ -12,5 +12,11 @@
 export const BRAND_MANTRA = 'राम नाम सत्य है';
 export const BRAND_WORDMARK = 'umanity'; // owner 26 Dec 09:37: no ".in" in the logo
 export const BRAND_RED = '#A52019';
+/** Owner 27 Dec 2026: the logo's chakra, feather and "umanity" are deep ocean blue everywhere the logo
+ * sits on a light background (the website's dark ocean homepage keeps the red logo). */
+export const BRAND_OCEAN = '#0C2D52';
+/** Owner 27 Dec 2026: on a deep ocean blue background the logo, text and symbols are white
+ * (white chakra and feather; the gold ring and tilak stay gold). */
+export const BRAND_WHITE = '#FFFFFF';
 export const BRAND_INK = '#111111';
 export const BRAND_PAPER = '#FBFAF6';

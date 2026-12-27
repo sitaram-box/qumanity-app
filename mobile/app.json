@@ -37,7 +37,7 @@
         {
           "image": "./assets/splash-lockup.png",
           "imageWidth": 300,
-          "backgroundColor": "#FBFAF6"
+          "backgroundColor": "#0C2D52"
         }
       ],
       "expo-secure-store",
@@ -50,7 +50,7 @@
       ]
     ],
     "scheme": "qumanity",
-    "backgroundColor": "#FBFAF6",
+    "backgroundColor": "#0C2D52",
     "experiments": {
       "typedRoutes": true
     },

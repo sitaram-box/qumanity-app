@@ -17,13 +17,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import type { FileDownloadEvent, ShouldStartLoadRequest, WebViewOpenWindowEvent } from 'react-native-webview/lib/WebViewTypes';
 import { currentServer } from '@/api/client';
+import { BRAND_OCEAN, BRAND_WHITE } from '@/brand/brand';
 import { BrandLockup, BrandMantra } from '@/components/BrandLockup';
 import { appUserAgent, backGoesBack, linkAction, startUrl } from './shell.logic';
 
 // The website's paper and ink (static/css/vedic.css), so the edges of the screen match the pages.
 const PAPER = '#FBFAF6';
-const INK = '#111111';
-const GREY = '#5E5E5E';
+// Owner 27 Dec 2026: the app's own opening, loading and "No internet" screens are deep ocean blue,
+// and everything on them (logo, text, symbols) is white.
+const OCEAN = BRAND_OCEAN;
+const WHITE = BRAND_WHITE;
 
 /** onChangeServer: test APK only; a long press on the "No internet" logo lets the tester change the Mac address. */
 export function WebShell({ onChangeServer }: { onChangeServer?: () => void } = {}) {
@@ -40,6 +43,9 @@ export function WebShell({ onChangeServer }: { onChangeServer?: () => void } = {
   const [url, setUrl] = useState(startUrl(server));
   const [canGoBack, setCanGoBack] = useState(false);
   const [failed, setFailed] = useState(false);
+  // True until the first page has loaded: the ocean blue loading screen is showing.
+  const [opening, setOpening] = useState(true);
+  const onOcean = opening || failed;
   const [keyboard, setKeyboard] = useState(0);
   // The user agent is fixed for the life of the WebView (it is read once when the view is made).
   const userAgent = useMemo(() => appUserAgent(Constants.expoConfig?.version, width, height), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -98,8 +104,9 @@ export function WebShell({ onChangeServer }: { onChangeServer?: () => void } = {
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: bottom }]}>
-      <StatusBar style="dark" />
+    <View style={[styles.root, onOcean && styles.ocean, { paddingTop: insets.top, paddingBottom: bottom }]}>
+      {/* White status bar icons on the ocean blue screens, dark ones over the website's paper pages. */}
+      <StatusBar style={onOcean ? 'light' : 'dark'} />
       <WebView<object>
         ref={web}
         source={{ uri: startUrl(server) }}
@@ -126,11 +133,12 @@ export function WebShell({ onChangeServer }: { onChangeServer?: () => void } = {
         startInLoadingState
         renderLoading={() => (
           <View style={styles.center}>
-            <BrandLockup size={logo} />
-            <ActivityIndicator color={INK} />
-            <View style={[styles.foot, { bottom: 32 }]}><BrandMantra size={mantraSize} /></View>
+            <BrandLockup size={logo} variant="ocean" />
+            <ActivityIndicator color={WHITE} />
+            <View style={[styles.foot, { bottom: 32 }]}><BrandMantra size={mantraSize} onOcean /></View>
           </View>
         )}
+        onLoadEnd={() => setOpening(false)}
         onError={() => setFailed(true)}
         // A page that crashes the WebView's renderer (low memory on old phones) is simply reloaded.
         onRenderProcessGone={() => web.current?.reload()}
@@ -145,14 +153,14 @@ export function WebShell({ onChangeServer }: { onChangeServer?: () => void } = {
       {failed && (
         <View style={[StyleSheet.absoluteFill, styles.center, { paddingTop: insets.top }]}>
           <Pressable onLongPress={onChangeServer} disabled={!onChangeServer} delayLongPress={800} accessibilityRole="image">
-            <BrandLockup size={logo} />
+            <BrandLockup size={logo} variant="ocean" />
           </Pressable>
           <Text style={styles.title}>No internet</Text>
           <Text style={styles.body}>Qumanity needs a connection. Check the signal or Wi-Fi, then try again.</Text>
           <Pressable onPress={retry} style={styles.button} accessibilityRole="button">
             <Text style={styles.buttonText}>Try again</Text>
           </Pressable>
-          <View style={[styles.foot, { bottom: 32 + bottom }]}><BrandMantra size={mantraSize} /></View>
+          <View style={[styles.foot, { bottom: 32 + bottom }]}><BrandMantra size={mantraSize} onOcean /></View>
         </View>
       )}
     </View>
@@ -164,10 +172,11 @@ const styles = StyleSheet.create({
   web: { flex: 1, backgroundColor: PAPER },
   // The mantra at the bottom of the screen, never under the logo (owner 26 Dec 10:26 IST).
   foot: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: PAPER, padding: 32, gap: 14 },
-  title: { color: INK, fontSize: 22, fontFamily: Platform.select({ android: 'serif', default: 'Georgia' }) },
-  body: { color: GREY, fontSize: 15, textAlign: 'center', maxWidth: 420, lineHeight: 22 },
-  // Same as the website's filled buttons: deep ocean blue with bright white, larger text (owner 27 Dec 2026).
-  button: { borderWidth: 1, borderColor: '#0C2D52', backgroundColor: '#0C2D52', paddingVertical: 14, paddingHorizontal: 28, minHeight: 48 },
-  buttonText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
+  ocean: { backgroundColor: OCEAN },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: OCEAN, padding: 32, gap: 14 },
+  title: { color: WHITE, fontSize: 22, fontFamily: Platform.select({ android: 'serif', default: 'Georgia' }) },
+  body: { color: WHITE, fontSize: 15, textAlign: 'center', maxWidth: 420, lineHeight: 22 },
+  // On the ocean blue screen the button is outlined in white with bright white, larger text (owner 27 Dec 2026).
+  button: { borderWidth: 2, borderColor: WHITE, backgroundColor: OCEAN, paddingVertical: 14, paddingHorizontal: 28, minHeight: 48 },
+  buttonText: { color: WHITE, fontSize: 18, fontWeight: '700' },
 });
