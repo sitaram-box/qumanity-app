@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: PAPER, padding: 32, gap: 14 },
   title: { color: INK, fontSize: 22, fontFamily: Platform.select({ android: 'serif', default: 'Georgia' }) },
   body: { color: GREY, fontSize: 15, textAlign: 'center', maxWidth: 420, lineHeight: 22 },
-  // Same as the website's filled buttons: haldi gold with kumkum maroon text (owner 26 Dec 2026).
-  button: { borderWidth: 1, borderColor: INK, backgroundColor: '#F2B705', paddingVertical: 14, paddingHorizontal: 28, minHeight: 48 },
-  buttonText: { color: '#7B1E1E', fontSize: 16, fontWeight: '700' },
+  // Same as the website's filled buttons: deep ocean blue with bright white, larger text (owner 27 Dec 2026).
+  button: { borderWidth: 1, borderColor: '#0C2D52', backgroundColor: '#0C2D52', paddingVertical: 14, paddingHorizontal: 28, minHeight: 48 },
+  buttonText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
 });

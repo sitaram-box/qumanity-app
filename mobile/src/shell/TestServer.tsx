@@ -101,6 +101,6 @@ const styles = StyleSheet.create({
   body: { color: GREY, fontSize: 15, textAlign: 'center', maxWidth: 460, lineHeight: 22 },
   input: { borderWidth: 1, borderColor: INK, backgroundColor: '#FFFFFF', color: INK, fontSize: 18, minHeight: 48, width: '100%', maxWidth: 460, paddingHorizontal: 12 },
   error: { color: '#B3261E', fontSize: 14, textAlign: 'center' },
-  button: { borderWidth: 1, borderColor: INK, backgroundColor: '#F2B705', paddingVertical: 14, paddingHorizontal: 28, minHeight: 48 },
-  buttonText: { color: '#7B1E1E', fontSize: 16, fontWeight: '700' },
+  button: { borderWidth: 1, borderColor: '#0C2D52', backgroundColor: '#0C2D52', paddingVertical: 14, paddingHorizontal: 28, minHeight: 48 },
+  buttonText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
 });
